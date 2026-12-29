@@ -7,6 +7,7 @@ const schema = z.object({
     MONGODB_URI: z.string().min(1),
     JWT_SECRET: z.string().min(32),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
+    REDIS_URL: z.string().min(1),
 });
 
 const result = schema.safeParse(process.env);
@@ -42,5 +43,8 @@ export const config = {
     },
     logging: {
         level: env.LOG_LEVEL,
+    },
+    redis: {
+        url: env.REDIS_URL,
     },
 };
