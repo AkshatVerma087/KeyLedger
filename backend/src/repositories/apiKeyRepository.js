@@ -37,3 +37,5 @@ export const findApiKeyByHash = (hash) => {
         ]
     })
 }
+
+export const markKeyUsed = (id) => ApiKey.updateOne({ _id: id }, { lastUsedAt: new Date() });

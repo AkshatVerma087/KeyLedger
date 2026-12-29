@@ -6,6 +6,7 @@ import { NotFoundError } from "./errors/AppError.js";
 import { errorHandler } from "./errors/errorHandler.js";
 import { requestId } from "./middleware/requestId.js";
 import { requestLogger } from "./middleware/requestLogger.js";
+import { usageLogger } from "./middleware/usageLogger.js";
 import { router } from "./routes/index.js";
 import { sampleRouter } from "./sample/sampleRoutes.js";
 
@@ -22,7 +23,7 @@ app.use(cookieParser());
 
 
 app.use("/api", router);
-app.use("/v1", sampleRouter);
+app.use("/v1", usageLogger, sampleRouter);
 
 app.use(() => {
     throw new NotFoundError("Route not found");
