@@ -1,5 +1,6 @@
 import { toUserDto } from "../dto/userDto.js";
 import * as authService from "../services/authService.js";
+import { clearLoginAttempts } from "../services/loginLimitService.js";
 import { clearAuthCookies, setAuthCookies } from "../utils/cookies.js";
 
 export async function signup(req, res) {
@@ -13,6 +14,7 @@ export async function signup(req, res) {
 
 export async function login(req, res) {
     const { user, tokens } = await authService.login(req.valid);
+    await clearLoginAttempts(req.ip, user.username);
 
     setAuthCookies(res, tokens);
     res.status(200).json({
