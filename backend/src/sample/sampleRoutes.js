@@ -5,8 +5,8 @@ import { validate } from "../middleware/validate.js";
 import { getWeather } from "./weatherService.js";
 
 const weatherSchema = z.strictObject({
-  lat: z.coerce.number().min(-90).max(90),
-  lon: z.coerce.number().min(-180).max(180),
+  lat: z.string().trim().min(1).pipe(z.coerce.number().min(-90).max(90)),
+  lon: z.string().trim().min(1).pipe(z.coerce.number().min(-180).max(180)),
 });
 
 export const sampleRouter = Router();
