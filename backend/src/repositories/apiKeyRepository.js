@@ -28,3 +28,12 @@ export const endPreviousKey = (id, userId) => {
     { $unset: { previousHash: 1, previousExpiresAt: 1 } }
   );
 };
+
+export const findApiKeyByHash = (hash) => {
+    return ApiKey.findOne({
+        $or: [
+            { keyHash: hash },
+            { previousHash: hash }
+        ]
+    })
+}

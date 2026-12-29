@@ -1,0 +1,22 @@
+import { Router } from "express";
+import { z } from "zod";
+import { requireApiKey } from "../middleware/requireApiKey.js";
+import { validate } from "../middleware/validate.js";
+import { getWeather } from "./weatherService.js";
+
+const weatherSchema = z.strictObject({
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+});
+
+export const sampleRouter = Router();
+
+sampleRouter.get(
+  "/read/weather",
+  requireApiKey("read"),
+  validate(weatherSchema, "query"),
+  async (req, res) => {
+    const weather = await getWeather(req.valid.lat, req.valid.lon);
+    res.json(weather);
+  }
+);

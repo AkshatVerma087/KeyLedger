@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { ConflictError, NotFoundError } from "../errors/AppError.js";
-import { createApiKey, endPreviousKey, findUserApiKey, findUserApiKeys, revokeApiKey, rotateApiKey } from "../repositories/apiKeyRepository.js";
+import { ConflictError, NotFoundError, ForbiddenError, UnauthorizedError } from "../errors/AppError.js";
+import { createApiKey, endPreviousKey, findApiKeyByHash, findUserApiKey, findUserApiKeys, revokeApiKey, rotateApiKey } from "../repositories/apiKeyRepository.js";
 import { hashToken } from "../utils/tokens.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -58,4 +58,31 @@ export async function rotateKey(id, userId) {
 export async function endOldKey(id, userId) {
   const apiKey = await endPreviousKey(id, userId);
   if (!apiKey) throw new NotFoundError("Key not found");
+}
+
+export async function findKey(authorization) {
+  const fullKey = authorization?.match(/^Bearer (.+)$/i)?.[1];
+  if (!fullKey) throw new UnauthorizedError("API key is missing", "MISSING_KEY");
+
+  const hash = hashToken(fullKey);
+  const apiKey = await findApiKeyByHash(hash);
+  if (!apiKey) throw new UnauthorizedError("API key is not valid", "INVALID_KEY");
+
+  return { apiKey, isOldKey: apiKey.keyHash !== hash };
+}
+
+export function checkKey(apiKey, isOldKey, scope) {
+  const now = new Date();
+  const isExpired = apiKey.expiresAt && apiKey.expiresAt <= now;
+  const isOldKeyExpired = isOldKey && apiKey.previousExpiresAt <= now;
+
+  if (apiKey.status === "revoked") {
+    throw new UnauthorizedError("API key was revoked", "KEY_REVOKED");
+  }
+  if (isExpired || isOldKeyExpired) {
+    throw new UnauthorizedError("API key has expired", "KEY_EXPIRED");
+  }
+  if (!apiKey.scopes.includes(scope)) {
+    throw new ForbiddenError(`This key does not have ${scope} access`, "SCOPE_NOT_ALLOWED");
+  }
 }

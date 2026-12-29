@@ -7,6 +7,7 @@ import { errorHandler } from "./errors/errorHandler.js";
 import { requestId } from "./middleware/requestId.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { router } from "./routes/index.js";
+import { sampleRouter } from "./sample/sampleRoutes.js";
 
 export const app = express();
 
@@ -21,6 +22,7 @@ app.use(cookieParser());
 
 
 app.use("/api", router);
+app.use("/v1", sampleRouter);
 
 app.use(() => {
     throw new NotFoundError("Route not found");
