@@ -9,6 +9,8 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { usageLogger } from "./middleware/usageLogger.js";
 import { router } from "./routes/index.js";
 import { sampleRouter } from "./sample/sampleRoutes.js";
+import { checkOrigin } from "./middleware/checkOrigin.js";
+
 
 export const app = express();
 
@@ -22,7 +24,7 @@ app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
 
-app.use("/api", router);
+app.use("/api", checkOrigin, router);
 app.use("/v1", usageLogger, sampleRouter);
 
 app.use(() => {
