@@ -21,7 +21,7 @@ function toAppError(err) {
   if (err.type === "entity.parse.failed") return new BadRequestError("Body is not valid JSON", "INVALID_JSON");
   if (err.type === "entity.too.large") return new AppError(413, "PAYLOAD_TOO_LARGE", "Body is too large");
   if (err.name === "CastError") return new NotFoundError();
-  if (err.code === 11000 && err.keyPattern?.email) return new ConflictError("Email already registered", "EMAIL_TAKEN");
+  if (err.code === 11000 && err.keyPattern?.username) return new ConflictError("Username already registered", "USERNAME_TAKEN");
 
   return new AppError(500, "INTERNAL_SERVER_ERROR", "Something went wrong");
 }
