@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { rateLimit } from "../middleware/rateLimit.js";
 import { requireApiKey } from "../middleware/requireApiKey.js";
 import { validate } from "../middleware/validate.js";
 import { getWeather } from "./weatherService.js";
@@ -14,6 +15,7 @@ export const sampleRouter = Router();
 sampleRouter.get(
   "/read/weather",
   requireApiKey("read"),
+  rateLimit,
   validate(weatherSchema, "query"),
   async (req, res) => {
     const weather = await getWeather(req.valid.lat, req.valid.lon);
