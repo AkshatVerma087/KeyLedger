@@ -1,11 +1,13 @@
 import { config } from "../config/config.js";
-import { NotFoundError, UnauthorizedError } from "../errors/AppError.js";
-import { createSession, deleteSessionByRefreshHash, findActiveSession } from "../repositories/sessionRepository.js";
+import { ConflictError, NotFoundError, UnauthorizedError } from "../errors/AppError.js";
+import { logger } from "../logger/logger.js";
+import { createSession, deleteSessionById, deleteSessionByRefreshHash, deleteSessionsByUserId, findActiveSession, findSessionByUsedHash, rotateSession } from "../repositories/sessionRepository.js";
 import { createUser, deleteUserById, findUserById, findUserWithPassword } from "../repositories/userRepository.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import { createAccessToken, createRefreshToken, hashToken, verifyAccessToken } from "../utils/tokens.js";
 
 
+const REFRESH_GRACE = 10 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 
 // Compared against when the username doesn't exist, so response time
@@ -63,6 +65,10 @@ export async function logout(refreshToken) {
     await deleteSessionByRefreshHash(hashToken(refreshToken));
 }
 
+export async function logoutAll(userId) {
+    await deleteSessionsByUserId(userId);
+}
+
 export async function authenticate(accessToken) {
     let payload;
     try {
@@ -82,4 +88,35 @@ export async function getUser(userId) {
     if (!user) throw new NotFoundError("User not found", "USER_NOT_FOUND");
 
     return user;
+}
+
+export async function refresh(oldToken) {
+  if (!oldToken) throw new UnauthorizedError("Please log in");
+
+  const oldHash = hashToken(oldToken);
+  const refreshToken = createRefreshToken();
+  const session = await rotateSession(oldHash, hashToken(refreshToken));
+
+  if (session) {
+    const accessToken = createAccessToken(String(session.userId), session.id);
+    return { accessToken, refreshToken, expiresAt: session.expiresAt };
+  }
+
+  await checkReuse(oldHash);
+  throw new UnauthorizedError("Please log in");
+}
+
+async function checkReuse(oldHash) {
+  const session = await findSessionByUsedHash(oldHash);
+  if (!session) return;
+
+  const isLatest = session.usedHashes.at(-1) === oldHash;
+  const isRecent = Date.now() - session.lastRotatedAt.getTime() < REFRESH_GRACE;
+
+  if (isLatest && isRecent) {
+    throw new ConflictError("Already refreshed, try again", "REFRESH_IN_PROGRESS");
+  }
+
+  logger.warn({ sessionId: session.id }, "Refresh token reused, ending session");
+  await deleteSessionById(session.id);
 }
