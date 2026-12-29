@@ -1,0 +1,17 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Private notes
+docs/
+CLAUDE.md
+
+# System and logs
+.DS_Store
+*.log

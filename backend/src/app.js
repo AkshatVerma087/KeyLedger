@@ -1,0 +1,29 @@
+import cookieParser from "cookie-parser";
+import express from "express";
+import helmet from "helmet";
+import { config } from "./config/config.js";
+import { NotFoundError } from "./errors/AppError.js";
+import { errorHandler } from "./errors/errorHandler.js";
+import { requestId } from "./middleware/requestId.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { router } from "./routes/index.js";
+
+export const app = express();
+
+
+if(config.primary.isProduction) app.set("trust proxy", 1);
+
+app.use(requestId);
+app.use(requestLogger);
+app.use(helmet());
+app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
+
+
+app.use("/api", router);
+
+app.use(() => {
+    throw new NotFoundError("Route not found");
+});
+
+app.use(errorHandler);
