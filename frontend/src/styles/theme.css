@@ -1,10 +1,11 @@
 /*
-  The one theme. Colours come from docs/design/README.md and are named by
-  job: bg-bg, text-text, text-muted, border-line, bg-raised, bg-accent,
-  text-on-accent, text-error, border-input.
+  The one theme. Values come from docs/design and are named by job.
+  A value the design uses only once is not here: write it where it is used,
+  for example text-[34px].
 */
 
-/* Dark is the default. */
+/* Colours: bg-bg, text-text, text-muted, border-line, bg-raised, bg-accent,
+   text-on-accent, text-error, border-input. Dark is the default. */
 @theme {
   --color-bg: #0a0b0d;
   --color-text: #f5f1eb;
@@ -17,7 +18,139 @@
   --color-input: #7c776f;
 }
 
+/* Fonts: font-sans (the default) and font-mono */
+@theme {
+  --font-sans: "Mona Sans", Arial, sans-serif;
+  --font-mono: "Geist Mono", Consolas, monospace;
+}
+
+/* Font sizes: text-body, text-title and so on. In rem, so they follow the
+   reader's browser font size; 1rem is 16px. */
+@theme {
+  /* Running text. The line height is 1.5, from the page. */
+  --text-micro: 0.8125rem; /* 13px: phone nav */
+  --text-caption: 0.875rem; /* 14px: chart labels, key prefixes */
+  --text-small: 0.9375rem; /* 15px: table heads, errors, chips */
+  --text-body: 1rem; /* 16px */
+  --text-button: 1.0625rem; /* 17px: large buttons */
+  --text-large: 1.125rem; /* 18px: landing page body, messages */
+  --text-lead: 1.25rem; /* 20px: text under a landing heading */
+  --text-intro: clamp(1.25rem, 2.05vw, 1.875rem); /* 20 to 30px: login */
+  --text-intro--line-height: 1.35;
+
+  --text-logo: 1.375rem; /* 22px */
+  --text-logo--letter-spacing: -0.02em;
+  --text-logo--font-weight: 450;
+
+  /* App headings */
+  --text-heading: 1.4375rem; /* 23px: card and section headings */
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.03em;
+  --text-heading--font-weight: 450;
+  --text-dialog: 1.75rem; /* 28px */
+  --text-dialog--line-height: 1.15;
+  --text-dialog--letter-spacing: -0.03em;
+  --text-dialog--font-weight: 450;
+  --text-section: 1.875rem; /* 30px */
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.03em;
+  --text-section--font-weight: 450;
+  --text-title: clamp(2.125rem, 3.3vw, 2.75rem); /* 34 to 44px: page title */
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 450;
+
+  /* Dashboard numbers. Add font-wide. */
+  --text-figure: 2.5rem; /* 40px */
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.045em;
+  --text-figure--font-weight: 380;
+  --text-figure-lg: clamp(4rem, 7vw, 6.25rem); /* 64 to 100px */
+  --text-figure-lg--line-height: 1;
+  --text-figure-lg--letter-spacing: -0.045em;
+  --text-figure-lg--font-weight: 380;
+
+  /* Landing page headings */
+  --text-landing-h1: clamp(2.875rem, 6.7vw, 6.0625rem); /* 46 to 97px */
+  --text-landing-h1--line-height: 1.02;
+  --text-landing-h1--letter-spacing: -0.045em;
+  --text-landing-h1--font-weight: 350;
+  --text-landing-h2: clamp(2.25rem, 4.6vw, 4.125rem); /* 36 to 66px */
+  --text-landing-h2--line-height: 1.04;
+  --text-landing-h2--letter-spacing: -0.035em;
+  --text-landing-h2--font-weight: 350;
+  --text-landing-h3: 1.625rem; /* 26px */
+  --text-landing-h3--line-height: 1.2;
+  --text-landing-h3--letter-spacing: -0.02em;
+  --text-landing-h3--font-weight: 400;
+  --text-landing-step: clamp(1.75rem, 3vw, 2.625rem); /* 28 to 42px */
+  --text-landing-step--line-height: 1.2;
+  --text-landing-step--letter-spacing: -0.02em;
+  --text-landing-step--font-weight: 400;
+}
+
+/* Corners: rounded-field and so on. For pills, tabs, toggles and round
+   buttons use Tailwind's rounded-full. */
+@theme {
+  --radius-column: 6px; /* chart column */
+  --radius-skeleton: 8px;
+  --radius-skip: 12px; /* skip link */
+  --radius-field: 16px; /* inputs and menu options */
+  --radius-button: 24px; /* 48px high */
+  --radius-menu: 26px; /* a button opened into a menu */
+  --radius-button-lg: 28px; /* 56px high */
+
+  /* Size of the cut corners, for clip-path: var(--cut-card) */
+  --cut-card: 30px; /* cards and dialogs */
+  --cut-tag: 26px; /* key tags */
+  --cut-landing-tag: 24px;
+  --cut-landing-panel: 32px;
+}
+
+/* Page width: max-w-page px-gutter, or the landing pair on the landing page */
+@theme {
+  --container-page: 1240px;
+  --container-landing: 1360px;
+  --spacing-gutter: clamp(16px, 3vw, 40px);
+  --spacing-gutter-landing: clamp(20px, 3.4vw, 48px);
+}
+
+/* Speeds: duration-menu and so on. Curves: ease-glide and so on. */
+@theme {
+  --transition-duration-fade: 150ms; /* button label */
+  --transition-duration-hover: 200ms;
+  --transition-duration-nav: 250ms; /* nav link background */
+  --transition-duration-color: 300ms;
+  --transition-duration-press: 350ms; /* button shrinks into progress */
+  --transition-duration-skeleton: 400ms; /* skeleton fades to data */
+  --transition-duration-squash: 420ms; /* toggle */
+  --transition-duration-menu: 450ms; /* menu and gliding tab */
+  --transition-duration-search: 500ms; /* search unroll, toast */
+  --transition-duration-dialog: 550ms;
+  --transition-duration-chart: 600ms; /* bars grow */
+  --transition-duration-enter: 700ms; /* page sections rise in */
+  --transition-duration-spin: 900ms; /* one turn of the refresh icon */
+  --transition-duration-sheen: 1100ms; /* one pass over a skeleton */
+  --transition-duration-progress: 1200ms; /* progress bar fills */
+
+  --ease-glide: cubic-bezier(0.3, 0.8, 0.2, 1); /* almost everything */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1); /* icons; overshoots */
+  --ease-progress: cubic-bezier(0.5, 0.1, 0.3, 1); /* progress bar */
+  --ease-landing: cubic-bezier(0.16, 1, 0.3, 1); /* landing page */
+}
+
+/* Mona Sans at the design's 112% width. Headings have it already. */
+@utility font-wide {
+  font-stretch: 112%;
+}
+
 @layer base {
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+  }
+
   /* Everything inside .light uses these values. Accent, on-accent and input
      are the same on both. */
   .light {
