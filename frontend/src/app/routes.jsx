@@ -1,22 +1,64 @@
-import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router";
+import { createBrowserRouter } from "react-router";
+import { AppLayout } from "../components/layout/AppLayout.jsx";
+import { AppError, PageError } from "../components/layout/PageError.jsx";
+import { PlainLayout } from "../components/layout/PlainLayout.jsx";
+import { Root } from "./Root.jsx";
 
-// Shows every shared component. import.meta.env.DEV is false in a production
-// build, so the page and its import are removed from it.
-const ComponentsPage = import.meta.env.DEV
-  ? lazy(() => import("../pages/dev/ComponentsPage.jsx"))
-  : null;
+/*
+  One page. Its code loads when someone opens it. If that fails, or the page
+  crashes, only this page is replaced by the error screen: the layout around
+  it, with the nav, stays.
 
-export function AppRoutes() {
-  return (
-    <Suspense fallback={null}>
-      <Routes>
-        {ComponentsPage && (
-          <Route path="/dev/components" element={<ComponentsPage />} />
-        )}
-        {/* Temporary: shows that the setup works. The real pages replace it. */}
-        <Route path="*" element={<p className="p-6">APILedger</p>} />
-      </Routes>
-    </Suspense>
-  );
-}
+  A failed load must not reject here. React Router would then hide the layout
+  too and leave the screen empty. The page throws the error instead.
+*/
+const page = (path, load) => ({
+  path,
+  lazy: async () => {
+    try {
+      return { Component: (await load()).default };
+    } catch (error) {
+      return {
+        Component: () => {
+          throw error;
+        },
+      };
+    }
+  },
+  errorElement: <PageError />,
+});
+
+export const router = createBrowserRouter([
+  {
+    element: <Root />,
+    errorElement: <AppError />,
+    // Nothing: the loader in index.html covers the page until Root shows.
+    hydrateFallbackElement: <></>,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          page("/dashboard", () => import("../pages/DashboardPage.jsx")),
+          page("/keys", () => import("../pages/KeysPage.jsx")),
+          page("/keys/:id", () => import("../pages/KeyDetailsPage.jsx")),
+          page("/logs", () => import("../pages/LogsPage.jsx")),
+          page("/playground", () => import("../pages/PlaygroundPage.jsx")),
+          page("/profile", () => import("../pages/ProfilePage.jsx")),
+        ],
+      },
+      {
+        element: <PlainLayout />,
+        children: [
+          page("/", () => import("../pages/LandingPage.jsx")),
+          page("/auth", () => import("../pages/AuthPage.jsx")),
+          page("*", () => import("../pages/NotFoundPage.jsx")),
+        ],
+      },
+      // Shows every shared component. import.meta.env.DEV is false in a
+      // production build, so the page and its import are removed from it.
+      ...(import.meta.env.DEV
+        ? [page("/dev/components", () => import("../pages/dev/ComponentsPage.jsx"))]
+        : []),
+    ],
+  },
+]);

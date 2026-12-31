@@ -6,14 +6,107 @@
     <meta name="theme-color" content="#0A0B0D" />
     <link rel="icon" href="data:," />
     <title>APILedger</title>
-    <!-- Dark before the CSS loads, so there is never a white flash. -->
+    <!--
+      The loader shows before the stylesheet and React arrive, so its styles
+      and colours are here. No scripts or onload attributes in this file: the
+      backend's helmet headers block them.
+    -->
     <style>
       html {
         background: #0a0b0d;
       }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #0a0b0d;
+        color: #f5f1eb;
+        font:
+          16px/1.5 Arial,
+          sans-serif;
+        text-align: center;
+      }
+      /* The key draws itself, waits, and draws itself again. */
+      #loader svg * {
+        stroke-dasharray: 1;
+        animation: loader-draw 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+      }
+      @keyframes loader-draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+        45%,
+        80% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+          opacity: 0;
+        }
+      }
+      #loader p {
+        position: absolute;
+        top: calc(50% + 44px);
+        margin: 0;
+        padding: 0 16px;
+      }
+      #loader .word {
+        opacity: 0;
+      }
+      /* !important because the stylesheet turns animations off for reduced
+         motion. This one only waits; nothing moves. */
+      #loader .late {
+        top: calc(50% + 76px);
+        visibility: hidden;
+        animation: loader-late 0s 15s forwards !important;
+      }
+      @keyframes loader-late {
+        to {
+          visibility: visible;
+        }
+      }
+      #loader a {
+        display: inline-block;
+        padding: 10px 0;
+        color: inherit;
+        text-underline-offset: 5px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader svg * {
+          animation: none;
+        }
+        #loader .word {
+          opacity: 1;
+        }
+      }
     </style>
   </head>
   <body>
+    <div id="loader">
+      <svg
+        width="132"
+        height="60"
+        viewBox="0 0 132 60"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="30" cy="30" r="24" pathLength="1" />
+        <path d="M54 30h72" pathLength="1" />
+        <path d="M100 30v16h14V30" pathLength="1" />
+      </svg>
+      <p class="word">Loading…</p>
+      <p class="late" role="status">
+        This is taking longer than usual.<br />
+        <a href="">Reload the page</a>
+      </p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

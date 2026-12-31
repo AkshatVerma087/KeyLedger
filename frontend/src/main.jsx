@@ -1,13 +1,17 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router/dom";
 import { Providers } from "./app/providers.jsx";
-import { AppRoutes } from "./app/routes.jsx";
+import { router } from "./app/routes.jsx";
+import { whenStyled } from "./lib/startup.js";
 import "./styles/index.css";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <Providers>
-      <AppRoutes />
-    </Providers>
-  </StrictMode>,
-);
+whenStyled(() => {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>
+    </StrictMode>,
+  );
+});

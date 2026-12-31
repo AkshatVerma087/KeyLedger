@@ -12,6 +12,14 @@ export const focusable = (container) =>
 // Focus without the page jumping to the element.
 export const focusQuietly = (element) => element?.focus({ preventScroll: true });
 
+// After a page change, so screen readers read out where the user is now.
+export function focusPageHeading() {
+  const heading = document.querySelector("main h1");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  focusQuietly(heading);
+}
+
 // Call on keydown. Tab goes round inside the container instead of leaving it.
 export function keepTabInside(event, container) {
   if (event.key !== "Tab") return;
