@@ -2,6 +2,13 @@ import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout.jsx";
 import { AppError, PageError } from "../components/layout/PageError.jsx";
 import { PlainLayout } from "../components/layout/PlainLayout.jsx";
+import {
+  LoggedInPages,
+  LoginCheckError,
+} from "../features/auth/LoggedInPages.jsx";
+import { requireLogin, skipIfLoggedIn } from "../features/auth/loginChecks.js";
+import { watchSession } from "../features/auth/session.js";
+import { LOGGED_IN_ROUTE } from "../features/auth/useAuth.js";
 import { Root } from "./Root.jsx";
 
 /*
@@ -38,19 +45,30 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          page("/dashboard", () => import("../pages/DashboardPage.jsx")),
-          page("/keys", () => import("../pages/KeysPage.jsx")),
-          page("/keys/:id", () => import("../pages/KeyDetailsPage.jsx")),
-          page("/logs", () => import("../pages/LogsPage.jsx")),
-          page("/playground", () => import("../pages/PlaygroundPage.jsx")),
-          page("/profile", () => import("../pages/ProfilePage.jsx")),
+          {
+            id: LOGGED_IN_ROUTE,
+            loader: requireLogin,
+            element: <LoggedInPages />,
+            errorElement: <LoginCheckError />,
+            children: [
+              page("/dashboard", () => import("../pages/DashboardPage.jsx")),
+              page("/keys", () => import("../pages/KeysPage.jsx")),
+              page("/keys/:id", () => import("../pages/KeyDetailsPage.jsx")),
+              page("/logs", () => import("../pages/LogsPage.jsx")),
+              page("/playground", () => import("../pages/PlaygroundPage.jsx")),
+              page("/profile", () => import("../pages/ProfilePage.jsx")),
+            ],
+          },
         ],
       },
       {
         element: <PlainLayout />,
         children: [
           page("/", () => import("../pages/LandingPage.jsx")),
-          page("/auth", () => import("../pages/AuthPage.jsx")),
+          {
+            ...page("/auth", () => import("../pages/AuthPage.jsx")),
+            loader: skipIfLoggedIn,
+          },
           page("*", () => import("../pages/NotFoundPage.jsx")),
         ],
       },
@@ -62,3 +80,5 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+watchSession(router);
