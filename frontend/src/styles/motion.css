@@ -1,0 +1,151 @@
+/*
+  Animations used on more than one page: animate-rise, animate-unfold and so
+  on. Speeds and curves come from theme.css. An animation that only one page
+  uses belongs with that page.
+*/
+
+@theme {
+  /* Page sections. Use the reveal class below to stagger them. */
+  --animate-rise: rise var(--transition-duration-enter) var(--ease-glide)
+    backwards;
+  /* What is inside a menu, just after the menu starts to open */
+  --animate-unfold: unfold var(--transition-duration-skeleton) 80ms
+    var(--ease-glide) both;
+  --animate-fade-in: fade-in var(--transition-duration-color); /* dialog veil */
+  --animate-dialog: dialog var(--transition-duration-dialog) var(--ease-glide);
+  --animate-toast: toast var(--transition-duration-search) var(--ease-glide);
+  --animate-sheen: sheen var(--transition-duration-sheen) linear infinite;
+  /* Tailwind already has the spin keyframes. */
+  --animate-spin: spin var(--transition-duration-spin) linear infinite;
+  /* Toggle squash: a 24px knob in a 54 by 32px switch */
+  --animate-toggle-on: toggle-on var(--transition-duration-squash)
+    var(--ease-glide);
+  --animate-toggle-off: toggle-off var(--transition-duration-squash)
+    var(--ease-glide);
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Dialog and toast move only by themselves. Centre them with a margin or
+     Tailwind's -translate-x-1/2, not with the transform property. */
+  @keyframes dialog {
+    from {
+      opacity: 0;
+      transform: translateY(-60px) rotate(-4deg);
+    }
+  }
+
+  @keyframes toast {
+    from {
+      transform: translateY(80px);
+    }
+  }
+
+  @keyframes sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes toggle-on {
+    0% {
+      left: 4px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+    }
+    45% {
+      left: 9px;
+      top: 7.5px;
+      width: 39px;
+      height: 17px;
+    }
+    75% {
+      left: 28px;
+      top: 2.5px;
+      width: 21px;
+      height: 27px;
+    }
+    100% {
+      left: 26px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  @keyframes toggle-off {
+    0% {
+      left: 26px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+    }
+    45% {
+      left: 6px;
+      top: 7.5px;
+      width: 39px;
+      height: 17px;
+    }
+    75% {
+      left: 5px;
+      top: 2.5px;
+      width: 21px;
+      height: 27px;
+    }
+    100% {
+      left: 4px;
+      top: 4px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+/* Put reveal on a parent and its children rise in one after another. */
+@utility reveal {
+  & > * {
+    animation: var(--animate-rise);
+  }
+  & > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(n + 4) {
+    animation-delay: 270ms;
+  }
+}
+
+/* No motion when the device asks for less. animationend and transitionend
+   never fire then, so code must not wait for them. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

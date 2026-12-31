@@ -1,0 +1,50 @@
+/* Styles for plain elements. A Tailwind class always wins over these. */
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color-scheme: dark; /* dark scrollbars and form controls */
+  }
+
+  /* .light sets these too, or its text would inherit the dark page's colour. */
+  body,
+  .light {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .light {
+    color-scheme: light;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  /* The size of an h1 is set on each page, for example with text-title. */
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    font-weight: 450;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: var(--text-heading);
+  }
+
+  /* Keyboard focus. The outline takes the text colour, so it shows on dark
+     and light. */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* A heading that code moves focus to, for screen readers, needs no outline. */
+  :is(h1, h2, h3)[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}

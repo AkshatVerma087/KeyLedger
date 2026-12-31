@@ -144,15 +144,9 @@
   font-stretch: 112%;
 }
 
+/* Everything inside .light uses these values. Accent, on-accent and input are
+   the same on both. */
 @layer base {
-  h1,
-  h2,
-  h3 {
-    font-stretch: 112%;
-  }
-
-  /* Everything inside .light uses these values. Accent, on-accent and input
-     are the same on both. */
   .light {
     --color-bg: #f5f1eb;
     --color-text: #0a0b0d;
@@ -160,12 +154,5 @@
     --color-line: #d1cbc1;
     --color-raised: #e6e1d8;
     --color-error: #a32222;
-  }
-
-  /* .light sets these too, or its text would inherit the dark page's colour. */
-  body,
-  .light {
-    background-color: var(--color-bg);
-    color: var(--color-text);
   }
 }
