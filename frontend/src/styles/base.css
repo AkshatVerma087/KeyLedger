@@ -1,15 +1,27 @@
 /* Styles for plain elements. A Tailwind class always wins over these. */
 @layer base {
   html {
-    background-color: var(--color-bg);
+    background-color: var(--bg);
     color-scheme: dark; /* dark scrollbars and form controls */
+    scrollbar-gutter: stable; /* no jump when a dialog hides the scrollbar */
   }
 
-  /* .light sets these too, or its text would inherit the dark page's colour. */
+  /* The page behind an open dialog does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* .light and .dark set these too, or their text would inherit the colour of
+     the area around them. */
   body,
+  .dark,
   .light {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .dark {
+    color-scheme: dark;
   }
 
   .light {
@@ -34,6 +46,14 @@
 
   h2 {
     font-size: var(--text-heading);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 
   /* Keyboard focus. The outline takes the text colour, so it shows on dark

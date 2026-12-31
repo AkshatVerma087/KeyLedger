@@ -5,17 +5,59 @@
 */
 
 /* Colours: bg-bg, text-text, text-muted, border-line, bg-raised, bg-accent,
-   text-on-accent, text-error, border-input. Dark is the default. */
+   text-on-accent, text-error, border-input and so on.
+   Dark is the default. The light class switches everything inside it to the
+   light values, and the dark class switches back. */
+@layer base {
+  :root,
+  .dark {
+    --bg: #0a0b0d;
+    --text: #f5f1eb;
+    --muted: #a6a19a;
+    --line: #302d29;
+    --raised: #201e1b;
+    --raised-line: #3d3934; /* a line on a raised area */
+    --accent: #ff5233;
+    --on-accent: #0a0b0d;
+    --error: #ff5233;
+    --input: #7c776f;
+    --skeleton: #25221f;
+    --skeleton-shine: #3d3934;
+  }
+
+  /* Accent, on-accent and input are the same on both. */
+  .light {
+    --bg: #f5f1eb;
+    --text: #0a0b0d;
+    --muted: #59544c;
+    --line: #d1cbc1;
+    --raised: #e6e1d8;
+    --raised-line: #d1cbc1;
+    --error: #a32222;
+    --skeleton: #dfd9cf;
+    --skeleton-shine: #ece7df;
+  }
+}
+
+/* "inline" makes a class such as bg-bg read --bg where it is used, so it
+   follows the nearest light or dark class. In CSS, write var(--bg). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-raised: var(--raised);
+  --color-raised-line: var(--raised-line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-error: var(--error);
+  --color-input: var(--input);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
+}
+
 @theme {
-  --color-bg: #0a0b0d;
-  --color-text: #f5f1eb;
-  --color-muted: #a6a19a;
-  --color-line: #302d29;
-  --color-raised: #201e1b;
-  --color-accent: #ff5233;
-  --color-on-accent: #0a0b0d;
-  --color-error: #ff5233;
-  --color-input: #7c776f;
+  --shadow-menu: 0 30px 80px -10px #000; /* an open menu or panel */
 }
 
 /* Fonts: font-sans (the default) and font-mono */
@@ -131,11 +173,13 @@
   --transition-duration-enter: 700ms; /* page sections rise in */
   --transition-duration-spin: 900ms; /* one turn of the refresh icon */
   --transition-duration-sheen: 1100ms; /* one pass over a skeleton */
-  --transition-duration-progress: 1200ms; /* progress bar fills */
+  /* We never know how long a request takes. The bar creeps towards 90%, ever
+     slower, and fills the rest only when the request is done. */
+  --transition-duration-creep: 20s;
 
   --ease-glide: cubic-bezier(0.3, 0.8, 0.2, 1); /* almost everything */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1); /* icons; overshoots */
-  --ease-progress: cubic-bezier(0.5, 0.1, 0.3, 1); /* progress bar */
+  --ease-creep: cubic-bezier(0.05, 0.7, 0.1, 1); /* progress bar */
   --ease-landing: cubic-bezier(0.16, 1, 0.3, 1); /* landing page */
 }
 
@@ -144,15 +188,26 @@
   font-stretch: 112%;
 }
 
-/* Everything inside .light uses these values. Accent, on-accent and input are
-   the same on both. */
-@layer base {
-  .light {
-    --color-bg: #f5f1eb;
-    --color-text: #0a0b0d;
-    --color-muted: #59544c;
-    --color-line: #d1cbc1;
-    --color-raised: #e6e1d8;
-    --color-error: #a32222;
-  }
+/* The paper shapes. cut-corner cuts the top right corner (cards).
+   cut-corners cuts both top corners: add [--cut:var(--cut-tag)] for a key tag
+   or [--cut:var(--cut-card)] for a dialog. */
+@utility cut-corner {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut-card)) 0,
+    100% var(--cut-card),
+    100% 100%,
+    0 100%
+  );
+}
+
+@utility cut-corners {
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%,
+    0 var(--cut)
+  );
 }
