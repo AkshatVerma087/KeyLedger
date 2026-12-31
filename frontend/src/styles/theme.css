@@ -1,0 +1,38 @@
+/*
+  The one theme. Colours come from docs/design/README.md and are named by
+  job: bg-bg, text-text, text-muted, border-line, bg-raised, bg-accent,
+  text-on-accent, text-error, border-input.
+*/
+
+/* Dark is the default. */
+@theme {
+  --color-bg: #0a0b0d;
+  --color-text: #f5f1eb;
+  --color-muted: #a6a19a;
+  --color-line: #302d29;
+  --color-raised: #201e1b;
+  --color-accent: #ff5233;
+  --color-on-accent: #0a0b0d;
+  --color-error: #ff5233;
+  --color-input: #7c776f;
+}
+
+@layer base {
+  /* Everything inside .light uses these values. Accent, on-accent and input
+     are the same on both. */
+  .light {
+    --color-bg: #f5f1eb;
+    --color-text: #0a0b0d;
+    --color-muted: #59544c;
+    --color-line: #d1cbc1;
+    --color-raised: #e6e1d8;
+    --color-error: #a32222;
+  }
+
+  /* .light sets these too, or its text would inherit the dark page's colour. */
+  body,
+  .light {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+}

@@ -1,24 +1,2 @@
 @import "tailwindcss";
-
-/* Colours from docs/design/README.md. Use them as bg-ink, text-paper, etc. */
-@theme {
-  --color-ink: #0a0b0d;
-  --color-paper: #f5f1eb;
-  --color-accent: #ff5233;
-  --color-error: #a32222;
-  --color-input: #7c776f;
-
-  --color-quiet-on-dark: #a6a19a;
-  --color-line-on-dark: #302d29;
-  --color-raised-on-dark: #201e1b;
-
-  --color-quiet-on-light: #59544c;
-  --color-line-on-light: #d1cbc1;
-  --color-raised-on-light: #e6e1d8;
-}
-
-@layer base {
-  body {
-    @apply bg-ink text-paper;
-  }
-}
+@import "./theme.css";
