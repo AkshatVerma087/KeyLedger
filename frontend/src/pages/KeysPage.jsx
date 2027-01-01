@@ -8,27 +8,15 @@ import { CreateKey } from "../features/keys/CreateKey.jsx";
 import { KeyRack } from "../features/keys/KeyRack.jsx";
 import { countText } from "../features/keys/keyText.js";
 import { useKeys } from "../features/keys/useKeys.js";
-import { focusPageHeading } from "../lib/focus.js";
+import { useLoadState } from "../lib/useLoadState.js";
 import { useNow } from "../lib/useNow.js";
 
 export default function KeysPage() {
-  const { data: keys, error, isFetching, refetch } = useKeys();
+  const query = useKeys();
+  const { data: keys, isFetching } = query;
+  const { loading, failed, lastError, retry } = useLoadState(query);
   const [creating, setCreating] = useState(false);
   const now = useNow();
-
-  // A new try clears the error. Keep the last one, so the error screen stays
-  // until the keys are there.
-  const [lastError, setLastError] = useState(null);
-  if (error && error !== lastError) setLastError(error);
-
-  // If the keys are already on the page, a failed refresh does not hide them.
-  const failed = !keys && lastError !== null;
-  const loading = !keys && !failed;
-
-  async function retry() {
-    const { isSuccess } = await refetch();
-    if (isSuccess) focusPageHeading(); // the retry button is gone
-  }
 
   return (
     <div className="grid gap-7" aria-busy={loading}>

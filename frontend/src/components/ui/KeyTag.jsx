@@ -58,6 +58,24 @@ export function Tag({
   );
 }
 
+// Lines with a label on the left and its value on the right.
+// facts: [{ label, value }]
+export function Facts({ facts }) {
+  return (
+    <dl>
+      {facts.map(({ label, value }) => (
+        <div
+          key={label}
+          className="flex justify-between gap-4 border-t border-line py-3"
+        >
+          <dt className="text-muted">{label}</dt>
+          <dd className="text-right">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /*
   The look of an API key: a name, the start of the key and a few facts.
   tone:     dark for a revoked key
@@ -80,17 +98,7 @@ export function KeyTag({
         <p className="mt-1.5 mb-4 font-mono text-caption text-muted">
           {prefix}
         </p>
-        <dl>
-          {facts.map(({ label, value }) => (
-            <div
-              key={label}
-              className="flex justify-between gap-4 border-t border-line py-3"
-            >
-              <dt className="text-muted">{label}</dt>
-              <dd className="text-right">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Facts facts={facts} />
         {children && (
           <div className="mt-4 flex flex-wrap gap-2">{children}</div>
         )}

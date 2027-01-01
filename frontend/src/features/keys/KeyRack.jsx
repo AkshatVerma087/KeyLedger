@@ -1,9 +1,11 @@
+import { Link } from "react-router";
 import { KeyTag } from "../../components/ui/KeyTag.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { StatusLabel } from "../../components/ui/StatusLabel.jsx";
 import {
   keyState,
   lastUsedText,
+  NOT_USABLE,
   scopesText,
   statusText,
 } from "./keyText.js";
@@ -84,7 +86,19 @@ function HangingKey({ apiKey, cord, loading, now }) {
     <KeyTag
       tone={isWorking ? "light" : "dark"}
       cord={cord}
-      name={cover(apiKey.name)}
+      name={cover(
+        loading ? (
+          apiKey.name
+        ) : (
+          // The padding makes it 44px high to press without moving the text.
+          <Link
+            to={`/keys/${apiKey.id}`}
+            className="-my-2.5 inline-block py-2.5 decoration-1 underline-offset-5 hover:underline"
+          >
+            {apiKey.name}
+          </Link>
+        ),
+      )}
       prefix={cover(`${apiKey.prefix}…`)}
       facts={[
         {
@@ -100,7 +114,7 @@ function HangingKey({ apiKey, cord, loading, now }) {
         { label: "Last used", value: cover(lastUsedText(apiKey, now)) },
       ]}
     >
-      {!isWorking && <p className="text-muted">This key can’t be used again.</p>}
+      {!isWorking && <p className="text-muted">{NOT_USABLE}</p>}
     </KeyTag>
   );
 }

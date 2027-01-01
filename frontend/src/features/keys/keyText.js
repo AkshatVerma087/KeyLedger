@@ -1,5 +1,5 @@
 import { RESULT_UNKNOWN, SERVER_UNREACHABLE } from "../../lib/api.js";
-import { formatDay, formatDayAndTime } from "../../lib/dates.js";
+import { formatDay, formatDayAndTime, formatFullDay } from "../../lib/dates.js";
 import { CANNOT_REACH_SERVER, somethingWentWrong } from "../../lib/errorText.js";
 
 /* What a key looks like in words */
@@ -30,6 +30,26 @@ export function scopesText(scopes) {
 
 export const lastUsedText = (key, now) =>
   key.lastUsedAt ? formatDayAndTime(new Date(key.lastUsedAt), now) : "Never";
+
+export const NOT_USABLE = "This key can’t be used again.";
+
+// The lines of the Settings tag on a key's own page.
+export function settingsFacts(key, now) {
+  const { limitPerMinute, expiresAt } = key;
+  return [
+    { label: "Can", value: `${scopesText(key.scopes)} data` },
+    {
+      label: "Limit",
+      value: `${limitPerMinute} ${limitPerMinute === 1 ? "request" : "requests"} a minute`,
+    },
+    {
+      label: keyState(key, now) === "expired" ? "Expired" : "Expires",
+      value: expiresAt ? formatDayAndTime(new Date(expiresAt), now) : "Never",
+    },
+    { label: "Created", value: formatFullDay(new Date(key.createdAt), now) },
+    { label: "Last used", value: lastUsedText(key, now) },
+  ];
+}
 
 // "2 working, 1 expired, 1 revoked". Only working always shows.
 export function countText(keys, now) {

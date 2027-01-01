@@ -6,6 +6,7 @@ import {
   keyState,
   lastUsedText,
   scopesText,
+  settingsFacts,
   statusText,
 } from "../src/features/keys/keyText.js";
 import {
@@ -76,6 +77,50 @@ test("last used", () => {
   expect(lastUsedText({ lastUsedAt: at("2026-12-31T19:52:00") }, NOW)).toBe(
     "31 Dec 2026, 19:52",
   );
+});
+
+describe("the settings of a key", () => {
+  const KEY = {
+    status: "active",
+    scopes: ["read"],
+    limitPerMinute: 60,
+    createdAt: at("2026-12-01T12:00:00"),
+  };
+  const settings = (changes) =>
+    Object.fromEntries(
+      settingsFacts({ ...KEY, ...changes }, NOW).map(({ label, value }) => [
+        label,
+        value,
+      ]),
+    );
+
+  test("a new key", () => {
+    expect(settings()).toEqual({
+      Can: "Read data",
+      Limit: "60 requests a minute",
+      Expires: "Never",
+      Created: "1 December 2026",
+      "Last used": "Never",
+    });
+  });
+
+  test("a limit of one", () => {
+    expect(settings({ limitPerMinute: 1 }).Limit).toBe("1 request a minute");
+  });
+
+  test("the year of the created date always shows", () => {
+    const createdAt = at("2027-01-01T09:00:00");
+    expect(settings({ createdAt }).Created).toBe("1 January 2027");
+  });
+
+  test("an end date says Expires before it and Expired after it", () => {
+    expect(settings({ expiresAt: at("2027-01-10T12:00:00") })).toMatchObject({
+      Expires: "10 Jan, 12:00",
+    });
+    expect(settings({ expiresAt: at("2026-12-31T12:00:00") })).toMatchObject({
+      Expired: "31 Dec 2026, 12:00",
+    });
+  });
 });
 
 test("the count leaves out expired and revoked when there are none", () => {
