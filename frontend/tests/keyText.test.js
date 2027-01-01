@@ -4,8 +4,10 @@ import {
   countText,
   explainChangeError,
   explainCreateError,
+  findKeys,
   keyState,
   lastUsedText,
+  nothingFoundTitle,
   oldKeyNotice,
   revokeWarning,
   scopesText,
@@ -134,6 +136,45 @@ test("the count leaves out expired and revoked when there are none", () => {
   expect(countText([active(), expired, revoked], NOW)).toBe(
     "1 working, 1 expired, 1 revoked",
   );
+});
+
+describe("finding keys", () => {
+  const PAST = at("2026-12-31T12:00:00");
+  const KEYS = [
+    { name: "Rahul’s travel app", ...active() },
+    { name: "Priya's farming app", ...active(at("2027-01-10T12:00:00")) },
+    { name: "Expired app", ...active(PAST) },
+    { name: "Old test key", status: "revoked" },
+  ];
+  const find = (filter) =>
+    findKeys(KEYS, { show: "all", search: "", ...filter }, NOW).map(
+      ({ name }) => name,
+    );
+
+  test("the filter shows an expired key only under All keys", () => {
+    expect(find()).toHaveLength(4);
+    expect(find({ show: "working" })).toEqual([
+      "Rahul’s travel app",
+      "Priya's farming app",
+    ]);
+    expect(find({ show: "revoked" })).toEqual(["Old test key"]);
+  });
+
+  test("the search ignores capitals, outer spaces and the kind of apostrophe", () => {
+    expect(find({ search: " RAHUL'S " })).toEqual(["Rahul’s travel app"]);
+    expect(find({ search: "priya’s" })).toEqual(["Priya's farming app"]);
+    expect(find({ search: "  " })).toHaveLength(4);
+  });
+
+  test("filter and search work together", () => {
+    expect(find({ show: "working", search: "app" })).toHaveLength(2);
+    expect(find({ show: "revoked", search: "app" })).toEqual([]);
+  });
+
+  test("the title when nothing is found", () => {
+    expect(nothingFoundTitle(" zebra ")).toBe("No key matches “zebra”");
+    expect(nothingFoundTitle(" ")).toBe("No keys here");
+  });
 });
 
 describe("checkNewKey", () => {

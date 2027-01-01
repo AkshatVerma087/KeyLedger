@@ -65,6 +65,29 @@ export function countText(keys, now) {
     .join(", ");
 }
 
+/* Finding a key in the list */
+
+// An expired key is neither working nor revoked, so only "All keys" has it.
+export const SHOW = [
+  { value: "all", label: "All keys" },
+  { value: "working", label: "Working" },
+  { value: "revoked", label: "Revoked" },
+];
+
+// Phones type ’ and most keyboards ', so they count as the same.
+const searchable = (text) => text.toLowerCase().replaceAll("’", "'");
+
+// show: a value from SHOW. search: what was typed.
+export const findKeys = (keys, { show, search }, now) =>
+  keys.filter(
+    (key) =>
+      (show === "all" || keyState(key, now) === show) &&
+      searchable(key.name).includes(searchable(search.trim())),
+  );
+
+export const nothingFoundTitle = (search) =>
+  search.trim() ? `No key matches “${search.trim()}”` : "No keys here";
+
 /* What is wrong with the form: { name, form }, with only the messages there
    are. "form" is for what does not belong to the name. */
 

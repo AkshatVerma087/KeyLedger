@@ -6,6 +6,7 @@ import { ProgressButton } from "../../components/ui/ProgressButton.jsx";
 import { Tabs } from "../../components/ui/Tabs.jsx";
 import { TextField } from "../../components/ui/TextField.jsx";
 import { Toggle } from "../../components/ui/Toggle.jsx";
+import { RESULT_UNKNOWN } from "../../lib/api.js";
 import { checkNewKey, explainCreateError } from "./keyText.js";
 import { NewKeyDialog } from "./NewKeyDialog.jsx";
 import { useCreateKey } from "./useKeys.js";
@@ -22,8 +23,11 @@ const LIMITS = [30, 60, 120].map((limit) => ({
   The request and what was typed live here and not in the form, because the
   form can be closed while the request runs. The new key still shows then, and
   after an error the form opens again.
+
+  onCreated: the list has a new key. Also called when there was no answer,
+             because the key may have been made and the user has to look for it.
 */
-export function CreateKey({ open, onOpenChange }) {
+export function CreateKey({ open, onOpenChange, onCreated }) {
   const [values, setValues] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({}); // { name, form }
   const [created, setCreated] = useState(null); // for NewKeyDialog
@@ -72,6 +76,7 @@ export function CreateKey({ open, onOpenChange }) {
           startAgain();
           onOpenChange(false);
         });
+        onCreated();
         setCreated({
           title: `${key.name} is ready`,
           text: "Copy the key now. You won’t see it again.",
@@ -86,6 +91,7 @@ export function CreateKey({ open, onOpenChange }) {
           onOpenChange(true);
         });
         if (answer.name) nameField.current.focus();
+        if (error.code === RESULT_UNKNOWN) onCreated();
       },
       onSettled: () => {
         running.current = false;
@@ -110,7 +116,7 @@ export function CreateKey({ open, onOpenChange }) {
         locked={create.isPending}
         // Always on the right, also on its own line on a phone. The form opens
         // to the left and would not fit otherwise.
-        className="ml-auto"
+        className="ml-auto max-[860px]:w-35.5!"
       >
         <CreateKeyForm
           values={values}

@@ -10,8 +10,9 @@ import {
   statusText,
 } from "./keyText.js";
 
-// The cords of the tags, in px, in turn.
-const CORDS = [44, 84, 24, 64];
+// The cords of the tags, in px, in turn from the last tag to the first. With
+// three keys they hang as in the design.
+const CORDS = [24, 84, 44, 64];
 
 const SWAY = `
   @keyframes key-sway {
@@ -20,30 +21,18 @@ const SWAY = `
   }
 `;
 
-// Hidden behind the skeletons, so only their length matters.
-const STAND_INS = ["Rahul’s travel app", "Farming app", "Old test key"].map(
-  (name) => ({
-    name,
-    prefix: "al_live_Tcvu",
-    scopes: ["read"],
-    limitPerMinute: 60,
-    status: "active",
-  }),
-);
-
 /*
   The keys as paper tags on a rail.
-  keys: leave it out while they load
+  keys:    all keys, or stand-ins while they load
+  shown:   the ones from keys to show
+  loading: cover them with skeletons
 
-  A tag is numbered from the end of the list. New keys come in at the front, so
+  A tag is numbered from the end of all keys. New keys come in at the front, so
   the others keep their number, and with it their cord and their place on the
-  page. Only the new tag swings in. The first tags to load take over from the
-  skeletons in the same way.
+  page, also when a filter hides some. Only a new tag swings in. The first tags
+  to load take over from the skeletons in the same way.
 */
-export function KeyRack({ keys, now }) {
-  const loading = !keys;
-  const shown = keys ?? STAND_INS;
-
+export function KeyRack({ keys, shown, loading, now }) {
   return (
     // The swinging tags must not make the page scroll sideways. The gutters are
     // inside, so the tags are not cut off.
@@ -53,8 +42,8 @@ export function KeyRack({ keys, now }) {
     >
       <style>{SWAY}</style>
       <ul className="flex flex-wrap gap-x-6 border-t-4 border-text pt-1">
-        {shown.map((key, index) => {
-          const number = shown.length - 1 - index;
+        {shown.map((key) => {
+          const number = keys.length - 1 - keys.indexOf(key);
           return (
             <li
               key={number}
@@ -86,19 +75,23 @@ function HangingKey({ apiKey, cord, loading, now }) {
     <KeyTag
       tone={isWorking ? "light" : "dark"}
       cord={cord}
-      name={cover(
-        loading ? (
-          apiKey.name
-        ) : (
-          // The padding makes it 44px high to press without moving the text.
-          <Link
-            to={`/keys/${apiKey.id}`}
-            className="-my-2.5 inline-block py-2.5 decoration-1 underline-offset-5 hover:underline"
-          >
-            {apiKey.name}
-          </Link>
-        ),
-      )}
+      // 44px high, to press it easily. The same while loading, so nothing moves.
+      name={
+        <span className="-mb-1 flex min-h-11 items-center">
+          {cover(
+            loading ? (
+              apiKey.name
+            ) : (
+              <Link
+                to={`/keys/${apiKey.id}`}
+                className="inline-flex min-h-11 items-center py-1 decoration-1 underline-offset-5 hover:underline"
+              >
+                {apiKey.name}
+              </Link>
+            ),
+          )}
+        </span>
+      }
       prefix={cover(`${apiKey.prefix}…`)}
       facts={[
         {
