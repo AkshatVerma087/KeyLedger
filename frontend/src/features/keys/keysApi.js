@@ -9,3 +9,9 @@ export async function listKeys({ signal }) {
 // Gives { key, fullKey }. The backend never shows fullKey again.
 export const createKey = (details) =>
   api("/api/keys", { method: "POST", body: details });
+
+// Gives the revoked key. Revoking it twice does no harm.
+export async function revokeKey(id) {
+  const { key } = await api(`/api/keys/${id}/revoke`, { method: "POST" });
+  return key;
+}

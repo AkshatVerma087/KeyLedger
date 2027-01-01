@@ -11,6 +11,7 @@ import {
   settingsFacts,
   statusText,
 } from "../features/keys/keyText.js";
+import { RevokeKey } from "../features/keys/RevokeKey.jsx";
 import { useKeys } from "../features/keys/useKeys.js";
 import { useLoadState } from "../lib/useLoadState.js";
 import { useNow } from "../lib/useNow.js";
@@ -84,23 +85,31 @@ function KeyDetails({ apiKey, loading }) {
       <Button variant="link" to="/keys" className="-mt-4 mb-3">
         All keys
       </Button>
-      <h1
-        aria-label={loading ? "Key details" : undefined}
-        className="text-[clamp(2.25rem,4.6vw,4rem)] font-[380] wrap-anywhere"
-      >
-        {cover(apiKey.name)}
-      </h1>
-      <p className="mt-2 flex flex-wrap items-center gap-x-3 text-muted">
-        <span translate="no" className="font-mono text-small">
-          {cover(`${apiKey.prefix}…`)}
-        </span>
-        {cover(
-          <StatusLabel attention={isWorking && Boolean(apiKey.expiresAt)}>
-            {statusText(apiKey, now)}
-          </StatusLabel>,
-        )}
-        {!isWorking && <span>{NOT_USABLE}</span>}
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <h1
+            aria-label={loading ? "Key details" : undefined}
+            className="text-[clamp(2.25rem,4.6vw,4rem)] font-[380] wrap-anywhere"
+          >
+            {cover(apiKey.name)}
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 text-muted">
+            <span translate="no" className="font-mono text-small">
+              {cover(`${apiKey.prefix}…`)}
+            </span>
+            {cover(
+              <StatusLabel attention={isWorking && Boolean(apiKey.expiresAt)}>
+                {statusText(apiKey, now)}
+              </StatusLabel>,
+            )}
+            {!isWorking && <span>{NOT_USABLE}</span>}
+          </p>
+        </div>
+        {/* A revoked key has no buttons, and no empty line for them. */}
+        <div className="flex gap-2.5 empty:hidden">
+          <RevokeKey apiKey={apiKey} now={now} disabled={loading} />
+        </div>
+      </div>
       <div className="mt-10 grid items-start gap-x-12 gap-y-8 reveal min-[861px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section aria-labelledby="settings">
           <Tag>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/ui/Button.jsx";
 import { Dialog } from "../components/ui/Dialog.jsx";
+import { ErrorText } from "../components/ui/ErrorText.jsx";
 import { ProgressButton } from "../components/ui/ProgressButton.jsx";
 import { explainLogoutError } from "../features/auth/authErrors.js";
 import {
@@ -93,13 +94,8 @@ function LogoutEverywhere({ request, disabled }) {
 
 function LogoutError({ error, className }) {
   return (
-    // Always on the page, so screen readers notice the message.
-    <div role="alert" className={className}>
-      {error && (
-        <p className="text-small wrap-anywhere text-error">
-          {explainLogoutError(error)}
-        </p>
-      )}
-    </div>
+    <ErrorText className={className}>
+      {error && explainLogoutError(error)}
+    </ErrorText>
   );
 }

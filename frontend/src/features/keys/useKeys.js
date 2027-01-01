@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createKey, listKeys } from "./keysApi.js";
+import { createKey, listKeys, revokeKey } from "./keysApi.js";
 
 const KEYS = ["keys"];
 
@@ -15,6 +15,21 @@ export function useCreateKey() {
     onSuccess: ({ key }) =>
       queryClient.setQueryData(KEYS, (keys) => keys && [key, ...keys]),
     // Also after an error: without an answer, the key may have been made.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: KEYS });
+    },
+  });
+}
+
+export function useRevokeKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: revokeKey,
+    onSuccess: (revoked) =>
+      queryClient.setQueryData(KEYS, (keys) =>
+        keys?.map((key) => (key.id === revoked.id ? revoked : key)),
+      ),
+    // Also after an error: without an answer, the key may have been revoked.
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: KEYS });
     },

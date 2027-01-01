@@ -3,8 +3,10 @@ import {
   checkNewKey,
   countText,
   explainCreateError,
+  explainRevokeError,
   keyState,
   lastUsedText,
+  revokeWarning,
   scopesText,
   settingsFacts,
   statusText,
@@ -149,6 +151,38 @@ describe("checkNewKey", () => {
     expect(checkNewKey({ ...GOOD, name: "a".repeat(51) })).toEqual({
       name: "Use at most 50 characters.",
     });
+  });
+});
+
+describe("revoking a key", () => {
+  const warning = (key) => revokeWarning({ name: "Shop", ...key }, NOW);
+  const explain = (details) => explainRevokeError(new ApiError(details));
+  const FUTURE = at("2027-01-02T12:00:00");
+  const PAST = at("2026-12-31T12:00:00");
+
+  test("the warning names the old key only while it works", () => {
+    const without = "Shop will stop working at once. You can’t undo this.";
+    expect(warning(active())).toBe(without);
+    expect(warning({ ...active(), previousKeyExpiresAt: null })).toBe(without);
+    expect(warning({ ...active(), previousKeyExpiresAt: PAST })).toBe(without);
+    expect(warning({ ...active(), previousKeyExpiresAt: FUTURE })).toBe(
+      "Shop will stop working at once, and so will its old key. You can’t undo this.",
+    );
+  });
+
+  test("an expired key does not stop working now", () => {
+    expect(warning({ ...active(PAST), previousKeyExpiresAt: FUTURE })).toBe(
+      "Shop has already expired. You can’t undo this.",
+    );
+  });
+
+  test.each([
+    [RESULT_UNKNOWN, /don’t know if the key was revoked/],
+    [SERVER_UNREACHABLE, /can’t reach the server/],
+    ["NOT_FOUND", /couldn’t find this key/],
+    ["INTERNAL_SERVER_ERROR", /include this number: 9f1c/],
+  ])("the error %s", (code, text) => {
+    expect(explain({ code, requestId: "9f1c" })).toMatch(text);
   });
 });
 

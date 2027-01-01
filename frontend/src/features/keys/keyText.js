@@ -89,3 +89,28 @@ export function explainCreateError(error) {
   }
   return { form: somethingWentWrong(error.requestId) };
 }
+
+/* Revoking a key */
+
+// What the dialog says before it happens.
+export function revokeWarning(key, now) {
+  if (keyState(key, now) === "expired")
+    return `${key.name} has already expired. You can’t undo this.`;
+  const hasOldKey =
+    key.previousKeyExpiresAt && new Date(key.previousKeyExpiresAt) > now;
+  return hasOldKey
+    ? `${key.name} will stop working at once, and so will its old key. You can’t undo this.`
+    : `${key.name} will stop working at once. You can’t undo this.`;
+}
+
+export function explainRevokeError(error) {
+  switch (error.code) {
+    case RESULT_UNKNOWN:
+      return "We got no answer, so we don’t know if the key was revoked. It’s safe to try again.";
+    case SERVER_UNREACHABLE:
+      return CANNOT_REACH_SERVER;
+    case "NOT_FOUND":
+      return "We couldn’t find this key.";
+  }
+  return somethingWentWrong(error.requestId);
+}
