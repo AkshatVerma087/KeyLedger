@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout.jsx";
 import { AppError, PageError } from "../components/layout/PageError.jsx";
 import { PlainLayout } from "../components/layout/PlainLayout.jsx";
+import { Button } from "../components/ui/Button.jsx";
 import {
   LoggedInPages,
   LoginCheckError,
@@ -65,11 +66,24 @@ export const router = createBrowserRouter([
         element: <PlainLayout />,
         children: [
           page("/", () => import("../pages/LandingPage.jsx")),
+          page("*", () => import("../pages/NotFoundPage.jsx")),
+        ],
+      },
+      {
+        element: (
+          <PlainLayout
+            link={
+              <Button variant="link" to="/">
+                Back to home
+              </Button>
+            }
+          />
+        ),
+        children: [
           {
             ...page("/auth", () => import("../pages/AuthPage.jsx")),
             loader: skipIfLoggedIn,
           },
-          page("*", () => import("../pages/NotFoundPage.jsx")),
         ],
       },
       // Shows every shared component. import.meta.env.DEV is false in a

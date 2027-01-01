@@ -1,15 +1,36 @@
 import { cx } from "../../lib/cx.js";
 import { TONES } from "./Card.jsx";
 
+const SIZES = {
+  md: {
+    paper: "px-6 pt-14.5 pb-5.5 [--cut:var(--cut-tag)]",
+    hole: "top-5 size-3.5",
+  },
+  lg: {
+    paper:
+      "px-5 pt-19 pb-9 [--cut:44px] min-[861px]:px-[clamp(22px,3vw,40px)]",
+    hole: "top-6 size-5.5",
+  },
+};
+
 /*
   A paper tag with a hole and two cut corners.
-  cord: length in px of the cord it hangs from. Leave it out for no cord.
+  size: md, or lg for a tag with a form on it
+  cord: length of the cord it hangs from, in px or as a CSS length. Leave it
+        out for no cord.
 */
-export function Tag({ tone = "light", cord = 0, className, children }) {
+export function Tag({
+  tone = "light",
+  size = "md",
+  cord = 0,
+  className,
+  children,
+}) {
+  const sizes = SIZES[size];
   return (
     // The hole shows the colour behind the tag, so it is read out here.
     <div className="relative [--hole:var(--bg)]" style={{ paddingTop: cord }}>
-      {cord > 0 && (
+      {cord !== 0 && (
         <span
           aria-hidden="true"
           className="absolute top-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-current opacity-55"
@@ -19,13 +40,17 @@ export function Tag({ tone = "light", cord = 0, className, children }) {
       <div
         className={cx(
           TONES[tone],
-          "relative cut-corners px-6 pt-14.5 pb-5.5 [--cut:var(--cut-tag)]",
+          "relative cut-corners",
+          sizes.paper,
           className,
         )}
       >
         <span
           aria-hidden="true"
-          className="absolute top-5 left-1/2 size-3.5 -translate-x-1/2 rounded-full bg-(--hole)"
+          className={cx(
+            "absolute left-1/2 -translate-x-1/2 rounded-full bg-(--hole)",
+            sizes.hole,
+          )}
         />
         {children}
       </div>

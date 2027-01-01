@@ -60,7 +60,12 @@ export function TextField({
         {error || hint}
       </p>
       {isPassword && revealLabel && revealed === undefined && (
-        <Toggle label={revealLabel} checked={shown} onChange={setShown} />
+        <Toggle
+          label={revealLabel}
+          checked={shown}
+          onChange={setShown}
+          className="mt-2"
+        />
       )}
     </div>
   );

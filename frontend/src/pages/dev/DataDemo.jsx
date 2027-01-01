@@ -3,7 +3,7 @@ import { Button } from "../../components/ui/Button.jsx";
 import { Card } from "../../components/ui/Card.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { ErrorState } from "../../components/ui/ErrorState.jsx";
-import { KeyTag } from "../../components/ui/KeyTag.jsx";
+import { KeyTag, Tag } from "../../components/ui/KeyTag.jsx";
 import { Pagination } from "../../components/ui/Pagination.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { StatusLabel } from "../../components/ui/StatusLabel.jsx";
@@ -59,6 +59,18 @@ export function DataDemo({ area }) {
           >
             <p className="text-muted">This key can’t be used again.</p>
           </KeyTag>
+        </div>
+      </Example>
+
+      <Example title="Tag, large">
+        <div className="w-full max-w-115">
+          <Tag
+            size="lg"
+            tone={area === "light" ? "dark" : "light"}
+            cord="2.75rem"
+          >
+            A form goes here.
+          </Tag>
         </div>
       </Example>
 

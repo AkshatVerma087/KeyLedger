@@ -44,7 +44,11 @@ export function explainError(mode, error) {
       return { form: "Wrong username or password. Check both and try again." };
 
     case "TOO_MANY_ATTEMPTS":
-      return { form: `Too many tries. Try again ${waitTime(error.retryAfter)}.` };
+      return {
+        form: error.retryAfter
+          ? `Too many tries. You can ${mode === "signup" ? "sign up" : "log in"} again when the timer ends.`
+          : "Too many tries. Try again later.",
+      };
 
     // The account may have been made, and then a second signup would only say
     // that the username is taken. A second login does no harm.
@@ -71,12 +75,6 @@ function fieldErrors(list) {
     if (FIELDS.includes(field)) errors[field] ??= error;
   }
   return errors;
-}
-
-function waitTime(seconds) {
-  if (!seconds) return "later";
-  const minutes = Math.ceil(seconds / 60);
-  return minutes === 1 ? "in 1 minute" : `in ${minutes} minutes`;
 }
 
 const somethingWentWrong = (requestId) =>

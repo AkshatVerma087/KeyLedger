@@ -3,7 +3,8 @@ import { cx } from "../../lib/cx.js";
 import { Logo } from "./Logo.jsx";
 
 // What both layouts share: the skip link, the header with the logo, and main.
-export function Frame({ nav, className, children }) {
+// link: a single link on the right of the header, where there is no nav
+export function Frame({ nav, link, className, children }) {
   const main = useRef(null);
 
   // Without preventDefault, "#main" would become an extra step for Back.
@@ -29,6 +30,7 @@ export function Frame({ nav, className, children }) {
       >
         <Logo />
         {nav}
+        {link}
       </header>
       <main
         id="main"

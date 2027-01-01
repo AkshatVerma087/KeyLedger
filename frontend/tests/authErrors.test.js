@@ -93,13 +93,12 @@ describe("explainError", () => {
   });
 
   test.each([
-    [900, "in 15 minutes"],
-    [61, "in 2 minutes"],
-    [5, "in 1 minute"],
-    [undefined, "later"],
-  ])("too many tries, %s seconds left", (retryAfter, when) => {
-    expect(explain("login", { code: "TOO_MANY_ATTEMPTS", retryAfter })).toEqual({
-      form: `Too many tries. Try again ${when}.`,
+    ["login", 900, "You can log in again when the timer ends."],
+    ["signup", 900, "You can sign up again when the timer ends."],
+    ["login", undefined, "Try again later."],
+  ])("too many tries on %s, %s seconds left", (mode, retryAfter, when) => {
+    expect(explain(mode, { code: "TOO_MANY_ATTEMPTS", retryAfter })).toEqual({
+      form: `Too many tries. ${when}`,
     });
   });
 
