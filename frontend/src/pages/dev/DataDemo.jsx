@@ -98,6 +98,18 @@ export function DataDemo({ area }) {
       <Example title="ErrorState">
         <ErrorExample />
       </Example>
+
+      <Example title="EmptyState and ErrorState, compact">
+        <div className="grid w-full max-w-115 gap-6">
+          <EmptyState
+            compact
+            heading="h4"
+            title="Nothing here yet"
+            text="For a part of a page."
+          />
+          <ErrorExample compact />
+        </div>
+      </Example>
     </>
   );
 }
@@ -138,10 +150,11 @@ function PaginationExample() {
   return <Pagination page={page} pages={3} onChange={setPage} />;
 }
 
-function ErrorExample() {
+function ErrorExample({ compact }) {
   const request = useFakeRequest(1500, "error");
   return (
     <ErrorState
+      compact={compact}
       heading="h4"
       requestId="9f1c2e4a"
       retrying={request.status === "pending"}

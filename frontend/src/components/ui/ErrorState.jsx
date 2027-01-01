@@ -7,6 +7,7 @@ import { ProgressButton } from "./ProgressButton.jsx";
   Takes the place of something that did not load.
   retrying:  true while the new try runs
   requestId: the request number from the API error, if there is one
+  compact:   for a part of a page, such as a card
 */
 export function ErrorState({
   title = "We couldn’t load this page",
@@ -14,6 +15,7 @@ export function ErrorState({
   requestId,
   retrying,
   onRetry,
+  compact,
   heading,
 }) {
   const [wasRetrying, setWasRetrying] = useState(retrying);
@@ -27,6 +29,7 @@ export function ErrorState({
 
   return (
     <EmptyState
+      compact={compact}
       heading={heading}
       title={title}
       text={

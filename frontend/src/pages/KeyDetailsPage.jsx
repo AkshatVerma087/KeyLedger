@@ -15,6 +15,8 @@ import {
 import { RevokeKey } from "../features/keys/RevokeKey.jsx";
 import { RotateKey } from "../features/keys/RotateKey.jsx";
 import { useIsChangingKey, useKeys } from "../features/keys/useKeys.js";
+import { LatestRequests } from "../features/logs/LatestRequests.jsx";
+import { KeyUsage } from "../features/usage/KeyUsage.jsx";
 import { useLoadState } from "../lib/useLoadState.js";
 import { useNow } from "../lib/useNow.js";
 import { useTabTitle } from "../lib/useTabTitle.js";
@@ -131,6 +133,13 @@ function KeyDetails({ apiKey, loading }) {
             />
           </Tag>
         </section>
+        {/* Only for a key that exists. */}
+        {!loading && (
+          <div className="grid gap-16">
+            <KeyUsage keyId={apiKey.id} now={now} />
+            <LatestRequests keyId={apiKey.id} now={now} />
+          </div>
+        )}
       </div>
     </>
   );
