@@ -1,0 +1,139 @@
+import { describe, expect, test } from "vitest";
+import {
+  checkNewKey,
+  countText,
+  explainCreateError,
+  keyState,
+  lastUsedText,
+  scopesText,
+  statusText,
+} from "../src/features/keys/keyText.js";
+import {
+  ApiError,
+  RESULT_UNKNOWN,
+  SERVER_UNREACHABLE,
+} from "../src/lib/api.js";
+
+// Without a Z these are local times, so the tests pass in every time zone.
+const NOW = new Date("2027-01-01T12:00:00");
+const at = (localTime) => new Date(localTime).toISOString();
+const active = (expiresAt) => ({ status: "active", expiresAt });
+
+describe("the state of a key", () => {
+  test.each([
+    ["no end date", active(), "working", "Active"],
+    [
+      "an end date",
+      active(at("2027-01-10T12:00:00")),
+      "working",
+      "Expires 10 Jan",
+    ],
+    [
+      "an end date in another year",
+      active(at("2028-06-01T12:00:00")),
+      "working",
+      "Expires 1 Jun 2028",
+    ],
+    [
+      "one second left",
+      active(at("2027-01-01T12:00:01")),
+      "working",
+      "Expires 1 Jan",
+    ],
+    ["the moment it ends", active(NOW.toISOString()), "expired", "Expired"],
+    [
+      "an end date in the past",
+      active(at("2026-12-31T12:00:00")),
+      "expired",
+      "Expired",
+    ],
+    ["revoked", { status: "revoked" }, "revoked", "Revoked"],
+    [
+      "revoked and past its end date",
+      { status: "revoked", expiresAt: at("2026-12-31T12:00:00") },
+      "revoked",
+      "Revoked",
+    ],
+  ])("%s", (_name, key, state, text) => {
+    expect(keyState(key, NOW)).toBe(state);
+    expect(statusText(key, NOW)).toBe(text);
+  });
+});
+
+test.each([
+  [["read"], "Read"],
+  [["write"], "Save"],
+  [["write", "read"], "Read and save"],
+])("scopes %j", (scopes, text) => {
+  expect(scopesText(scopes)).toBe(text);
+});
+
+test("last used", () => {
+  expect(lastUsedText({}, NOW)).toBe("Never");
+  expect(lastUsedText({ lastUsedAt: at("2027-01-01T09:05:00") }, NOW)).toBe(
+    "1 Jan, 09:05",
+  );
+  expect(lastUsedText({ lastUsedAt: at("2026-12-31T19:52:00") }, NOW)).toBe(
+    "31 Dec 2026, 19:52",
+  );
+});
+
+test("the count leaves out expired and revoked when there are none", () => {
+  const expired = active(at("2026-12-31T12:00:00"));
+  const revoked = { status: "revoked" };
+  expect(countText([], NOW)).toBe("0 working");
+  expect(countText([active(), active()], NOW)).toBe("2 working");
+  expect(countText([active(), expired, revoked], NOW)).toBe(
+    "1 working, 1 expired, 1 revoked",
+  );
+});
+
+describe("checkNewKey", () => {
+  const GOOD = { name: "Weather app", scopes: ["read"] };
+
+  test("accepts good input", () => {
+    expect(checkNewKey(GOOD)).toEqual({});
+    expect(checkNewKey({ ...GOOD, name: "a".repeat(50) })).toEqual({});
+  });
+
+  test("finds every problem", () => {
+    expect(checkNewKey({ name: "", scopes: [] })).toEqual({
+      name: "Enter the app’s name.",
+      form: "Let the key read data, save data or both.",
+    });
+    expect(checkNewKey({ ...GOOD, name: "a".repeat(51) })).toEqual({
+      name: "Use at most 50 characters.",
+    });
+  });
+});
+
+describe("explainCreateError", () => {
+  const explain = (details) => explainCreateError(new ApiError(details));
+
+  test("no answer: the key may have been made", () => {
+    expect(explain({ code: RESULT_UNKNOWN }).form).toMatch(
+      /Check the list before you try again/,
+    );
+  });
+
+  test("the refresh before it got no answer: nothing was made", () => {
+    expect(explain({ code: SERVER_UNREACHABLE }).form).toMatch(
+      /can’t reach the server/,
+    );
+  });
+
+  test("a refused name goes to the name field", () => {
+    const errors = [{ field: "name", error: "Enter a name" }];
+    expect(explain({ code: "VALIDATION_FAILED", errors })).toEqual({
+      name: "Enter a name",
+    });
+  });
+
+  test("any other error gives the number for a report", () => {
+    expect(
+      explain({ code: "INTERNAL_SERVER_ERROR", requestId: "9f1c" }),
+    ).toEqual({
+      form: "Something went wrong. Try again. If you report it, include this number: 9f1c",
+    });
+  });
+});

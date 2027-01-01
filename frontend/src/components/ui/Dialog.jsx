@@ -113,7 +113,7 @@ function OpenDialog({
           id={`${id}-title`}
           ref={heading}
           tabIndex={-1}
-          className="text-dialog"
+          className="text-dialog wrap-anywhere"
         >
           {title}
         </h2>

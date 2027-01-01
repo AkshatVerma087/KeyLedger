@@ -8,14 +8,8 @@ import { formatCountdown,useCountdown } from "../../lib/useCountdown.js";
 import { checkFields, explainError } from "./authErrors.js";
 import { useLogin, useSignup } from "./useAuth.js";
 
-// The tag swings until it hangs still, and shakes when the server says no.
-const TAG_MOTION = `
-  @keyframes tag-settle {
-    0% { transform: rotate(-7deg) translateY(-40px); opacity: 0; }
-    40% { transform: rotate(3.5deg); opacity: 1; }
-    70% { transform: rotate(-1.2deg); }
-    100% { transform: none; }
-  }
+// The tag shakes when the server says no.
+const TAG_SHAKE = `
   @keyframes tag-shake {
     20% { transform: rotate(-2.2deg); }
     50% { transform: rotate(1.8deg); }
@@ -107,10 +101,10 @@ export function AuthForm({ mode, onModeChange }) {
     <div
       className={cx(
         PIVOT,
-        "pointer-events-none -mt-7.5 animate-[tag-settle_1.4s_var(--ease-glide)] [--cord:58px] min-[861px]:-mt-30 min-[861px]:[--cord:204px]",
+        "pointer-events-none -mt-7.5 animate-settle [--cord:58px] min-[861px]:-mt-30 min-[861px]:[--cord:204px]",
       )}
     >
-      <style>{TAG_MOTION}</style>
+      <style>{TAG_SHAKE}</style>
       {/* Its own element: on the one above, the end of a shake would start the
           swing again. */}
       <div

@@ -1,0 +1,71 @@
+import { RESULT_UNKNOWN, SERVER_UNREACHABLE } from "../../lib/api.js";
+import { formatDay, formatDayAndTime } from "../../lib/dates.js";
+import { CANNOT_REACH_SERVER, somethingWentWrong } from "../../lib/errorText.js";
+
+/* What a key looks like in words */
+
+// The backend still says "active" for an expired key, so look at the date too.
+// It refuses a key from the moment of expiresAt itself.
+export function keyState(key, now) {
+  if (key.status === "revoked") return "revoked";
+  if (key.expiresAt && new Date(key.expiresAt) <= now) return "expired";
+  return "working";
+}
+
+export function statusText(key, now) {
+  const state = keyState(key, now);
+  if (state === "revoked") return "Revoked";
+  if (state === "expired") return "Expired";
+  return key.expiresAt
+    ? `Expires ${formatDay(new Date(key.expiresAt), now)}`
+    : "Active";
+}
+
+export function scopesText(scopes) {
+  const canRead = scopes.includes("read");
+  const canWrite = scopes.includes("write");
+  if (canRead && canWrite) return "Read and save";
+  return canRead ? "Read" : "Save";
+}
+
+export const lastUsedText = (key, now) =>
+  key.lastUsedAt ? formatDayAndTime(new Date(key.lastUsedAt), now) : "Never";
+
+// "2 working, 1 expired, 1 revoked". Only working always shows.
+export function countText(keys, now) {
+  const count = { working: 0, expired: 0, revoked: 0 };
+  for (const key of keys) count[keyState(key, now)] += 1;
+  return Object.entries(count)
+    .filter(([state, number]) => number > 0 || state === "working")
+    .map(([state, number]) => `${number} ${state}`)
+    .join(", ");
+}
+
+/* What is wrong with the form: { name, form }, with only the messages there
+   are. "form" is for what does not belong to the name. */
+
+// The rules are those of CreateKeyBody in docs/api.md.
+export function checkNewKey({ name, scopes }) {
+  const errors = {};
+  if (!name) errors.name = "Enter the app’s name.";
+  else if (name.length > 50) errors.name = "Use at most 50 characters.";
+  if (scopes.length === 0)
+    errors.form = "Let the key read data, save data or both.";
+  return errors;
+}
+
+export function explainCreateError(error) {
+  switch (error.code) {
+    case RESULT_UNKNOWN:
+      return {
+        form: "We got no answer. The key may be in your list, but its full text is lost. Check the list before you try again.",
+      };
+    case SERVER_UNREACHABLE:
+      return { form: CANNOT_REACH_SERVER };
+    case "VALIDATION_FAILED": {
+      const problem = error.errors.find(({ field }) => field === "name");
+      if (problem) return { name: problem.error };
+    }
+  }
+  return { form: somethingWentWrong(error.requestId) };
+}

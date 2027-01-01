@@ -13,6 +13,9 @@
     var(--ease-glide) both;
   --animate-fade-in: fade-in var(--transition-duration-color); /* dialog veil */
   --animate-dialog: dialog var(--transition-duration-dialog) var(--ease-glide);
+  /* A tag on a cord swings until it hangs still. Turn it around the top of the
+     cord, with origin-top. */
+  --animate-settle: settle 1.4s var(--ease-glide);
   --animate-toast: toast var(--transition-duration-search) var(--ease-glide);
   --animate-sheen: sheen var(--transition-duration-sheen) linear infinite;
   /* Tailwind already has the spin keyframes. */
@@ -27,6 +30,20 @@
     from {
       opacity: 0;
       transform: translateY(28px);
+    }
+  }
+
+  @keyframes settle {
+    0% {
+      opacity: 0;
+      transform: rotate(-7deg) translateY(-40px);
+    }
+    40% {
+      opacity: 1;
+      transform: rotate(3.5deg);
+    }
+    70% {
+      transform: rotate(-1.2deg);
     }
   }
 

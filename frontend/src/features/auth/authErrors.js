@@ -1,4 +1,5 @@
 import { RESULT_UNKNOWN, SERVER_UNREACHABLE } from "../../lib/api.js";
+import { CANNOT_REACH_SERVER, somethingWentWrong } from "../../lib/errorText.js";
 
 /*
   What we say when login, signup or logout goes wrong. checkFields and
@@ -58,7 +59,7 @@ export function explainError(mode, error) {
         form:
           mode === "signup"
             ? "We got no answer. Your account may be ready, so try to log in first."
-            : "We can’t reach the server. Check your connection and try again.",
+            : CANNOT_REACH_SERVER,
       };
 
     case "VALIDATION_FAILED": {
@@ -89,7 +90,3 @@ function fieldErrors(list) {
   }
   return errors;
 }
-
-const somethingWentWrong = (requestId) =>
-  "Something went wrong. Try again." +
-  (requestId ? ` If you report it, include this number: ${requestId}` : "");
