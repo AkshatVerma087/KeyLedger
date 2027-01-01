@@ -12,7 +12,8 @@ import {
   statusText,
 } from "../features/keys/keyText.js";
 import { RevokeKey } from "../features/keys/RevokeKey.jsx";
-import { useKeys } from "../features/keys/useKeys.js";
+import { RotateKey } from "../features/keys/RotateKey.jsx";
+import { useIsChangingKey, useKeys } from "../features/keys/useKeys.js";
 import { useLoadState } from "../lib/useLoadState.js";
 import { useNow } from "../lib/useNow.js";
 import { useTabTitle } from "../lib/useTabTitle.js";
@@ -77,6 +78,7 @@ export default function KeyDetailsPage() {
 
 function KeyDetails({ apiKey, loading }) {
   const now = useNow();
+  const changing = useIsChangingKey();
   const isWorking = keyState(apiKey, now) === "working";
   const cover = (content) => <Skeleton loading={loading}>{content}</Skeleton>;
 
@@ -107,7 +109,8 @@ function KeyDetails({ apiKey, loading }) {
         </div>
         {/* A revoked key has no buttons, and no empty line for them. */}
         <div className="flex gap-2.5 empty:hidden">
-          <RevokeKey apiKey={apiKey} now={now} disabled={loading} />
+          <RotateKey apiKey={apiKey} now={now} disabled={loading || changing} />
+          <RevokeKey apiKey={apiKey} now={now} disabled={loading || changing} />
         </div>
       </div>
       <div className="mt-10 grid items-start gap-x-12 gap-y-8 reveal min-[861px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

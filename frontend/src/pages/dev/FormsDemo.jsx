@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../components/ui/Button.jsx";
+import { ErrorText } from "../../components/ui/ErrorText.jsx";
 import { PlusIcon, RefreshIcon } from "../../components/ui/icons.jsx";
 import { ProgressButton } from "../../components/ui/ProgressButton.jsx";
 import { SearchField } from "../../components/ui/SearchField.jsx";
@@ -57,6 +58,10 @@ export function FormsDemo({ area }) {
         </Button>
       </Example>
 
+      <Example title="ErrorText">
+        <ErrorText>We can’t reach the server. Try again.</ErrorText>
+      </Example>
+
       <ProgressButtonExample />
       <TextFieldExample />
 
@@ -97,9 +102,9 @@ function ProgressButtonExample() {
           <ProgressButton status={failing.status} onClick={failing.run}>
             Request that fails
           </ProgressButton>
-          <p role="alert" className="mt-2 min-h-5.5 text-small text-error">
+          <ErrorText className="mt-2 min-h-5.5">
             {failing.status === "error" && "That didn’t work. Try again."}
-          </p>
+          </ErrorText>
         </div>
         <ProgressButton disabled>Disabled</ProgressButton>
       </div>

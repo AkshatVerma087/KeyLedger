@@ -55,7 +55,7 @@ export function RevokeKey({ apiKey, now, disabled }) {
       <Button
         variant="outline"
         size="md"
-        disabled={disabled || (revoke.isPending && !asking)}
+        disabled={disabled}
         onClick={open}
       >
         Revoke

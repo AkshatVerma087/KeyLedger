@@ -12,6 +12,10 @@ export function keyState(key, now) {
   return "working";
 }
 
+// After a rotation the old key works for a while too.
+export const hasOldKey = (key, now) =>
+  Boolean(key.previousKeyExpiresAt) && new Date(key.previousKeyExpiresAt) > now;
+
 export function statusText(key, now) {
   const state = keyState(key, now);
   if (state === "revoked") return "Revoked";
@@ -96,9 +100,7 @@ export function explainCreateError(error) {
 export function revokeWarning(key, now) {
   if (keyState(key, now) === "expired")
     return `${key.name} has already expired. You can’t undo this.`;
-  const hasOldKey =
-    key.previousKeyExpiresAt && new Date(key.previousKeyExpiresAt) > now;
-  return hasOldKey
+  return hasOldKey(key, now)
     ? `${key.name} will stop working at once, and so will its old key. You can’t undo this.`
     : `${key.name} will stop working at once. You can’t undo this.`;
 }

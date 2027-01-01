@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { CopyButton } from "../../components/ui/CopyButton.jsx";
-import { Dialog } from "../../components/ui/Dialog.jsx";
 import { GrowPanel } from "../../components/ui/GrowPanel.jsx";
 import { PlusIcon } from "../../components/ui/icons.jsx";
 import { ProgressButton } from "../../components/ui/ProgressButton.jsx";
@@ -9,8 +7,8 @@ import { Tabs } from "../../components/ui/Tabs.jsx";
 import { TextField } from "../../components/ui/TextField.jsx";
 import { Toggle } from "../../components/ui/Toggle.jsx";
 import { checkNewKey, explainCreateError } from "./keyText.js";
+import { NewKeyDialog } from "./NewKeyDialog.jsx";
 import { useCreateKey } from "./useKeys.js";
-import { useStayOnPage } from "./useStayOnPage.js";
 
 const EMPTY_FORM = { name: "", read: true, write: false, limit: 60 };
 const LIMITS = [30, 60, 120].map((limit) => ({
@@ -28,18 +26,13 @@ const LIMITS = [30, 60, 120].map((limit) => ({
 export function CreateKey({ open, onOpenChange }) {
   const [values, setValues] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({}); // { name, form }
-  const [created, setCreated] = useState(null); // { name, fullKey }
+  const [created, setCreated] = useState(null); // for NewKeyDialog
   const create = useCreateKey();
   const nameField = useRef(null);
 
   // A ref, because create.status changes a moment after the submit. A second
   // submit in that moment would make a second key.
   const running = useRef(false);
-
-  useStayOnPage(
-    create.isPending || created !== null,
-    created ? "Copy your key, then choose Done" : "Your key is being made",
-  );
 
   function startAgain() {
     setValues(EMPTY_FORM);
@@ -79,7 +72,11 @@ export function CreateKey({ open, onOpenChange }) {
           startAgain();
           onOpenChange(false);
         });
-        setCreated({ name: key.name, fullKey });
+        setCreated({
+          title: `${key.name} is ready`,
+          text: "Copy the key now. You won’t see it again.",
+          fullKey,
+        });
         create.reset(); // it holds the full key too
       },
       onError: (error) => {
@@ -124,29 +121,11 @@ export function CreateKey({ open, onOpenChange }) {
           onSubmit={submit}
         />
       </GrowPanel>
-      <Dialog
-        open={created !== null}
-        onClose={() => setCreated(null)}
-        title={`${created?.name} is ready`}
-        description="Copy the key now. You won’t see it again."
-        locked
-        closeLabel="Done"
-        action={
-          <CopyButton
-            text={created?.fullKey}
-            label="Copy key"
-            variant="primary"
-            size="md"
-          />
-        }
-      >
-        <code
-          translate="no"
-          className="dark block px-4 py-4.5 font-mono text-small break-all select-all"
-        >
-          {created?.fullKey}
-        </code>
-      </Dialog>
+      <NewKeyDialog
+        newKey={created}
+        pending={create.isPending}
+        onDone={() => setCreated(null)}
+      />
     </>
   );
 }

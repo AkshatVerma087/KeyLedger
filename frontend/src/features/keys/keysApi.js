@@ -10,6 +10,10 @@ export async function listKeys({ signal }) {
 export const createKey = (details) =>
   api("/api/keys", { method: "POST", body: details });
 
+// Gives { key, fullKey }, like createKey.
+export const rotateKey = (id) =>
+  api(`/api/keys/${id}/rotate`, { method: "POST" });
+
 // Gives the revoked key. Revoking it twice does no harm.
 export async function revokeKey(id) {
   const { key } = await api(`/api/keys/${id}/revoke`, { method: "POST" });
