@@ -1,9 +1,10 @@
-import { RESULT_UNKNOWN } from "../../lib/api.js";
+import { RESULT_UNKNOWN, SERVER_UNREACHABLE } from "../../lib/api.js";
 
 /*
-  What the login and signup form says when something is wrong. Both functions
-  return { username, password, form }, with only the messages there are.
-  "form" is for a problem that does not belong to one field.
+  What we say when login, signup or logout goes wrong. checkFields and
+  explainError are for the form. They return { username, password, form }, with
+  only the messages there are. "form" is for a problem that does not belong to
+  one field.
 */
 
 const FIELDS = ["username", "password"];
@@ -66,6 +67,18 @@ export function explainError(mode, error) {
     }
   }
   return { form: somethingWentWrong(error.requestId) };
+}
+
+// After a failed logout, here or everywhere. Without an answer we do not know
+// if the session ended, so the message must not promise either.
+export function explainLogoutError(error) {
+  switch (error.code) {
+    case RESULT_UNKNOWN:
+      return "We got no answer, so you may still be logged in. Check your connection and try again.";
+    case SERVER_UNREACHABLE:
+      return "We can’t reach the server, so you’re still logged in. Check your connection and try again.";
+  }
+  return `You’re still logged in. ${somethingWentWrong(error.requestId)}`;
 }
 
 // The first message of each field that the form has.

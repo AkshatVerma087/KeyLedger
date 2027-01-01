@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { checkFields, explainError } from "../src/features/auth/authErrors.js";
-import { ApiError, RESULT_UNKNOWN } from "../src/lib/api.js";
+import {
+  checkFields,
+  explainError,
+  explainLogoutError,
+} from "../src/features/auth/authErrors.js";
+import {
+  ApiError,
+  RESULT_UNKNOWN,
+  SERVER_UNREACHABLE,
+} from "../src/lib/api.js";
 
 const GOOD = { username: "sam", password: "12345678" };
 
@@ -117,5 +125,27 @@ describe("explainError", () => {
     ).toEqual({
       form: "Something went wrong. Try again. If you report it, include this number: 9f1c",
     });
+  });
+});
+
+describe("explainLogoutError", () => {
+  const explain = (details) => explainLogoutError(new ApiError(details));
+
+  test("no answer: we do not know if the session ended", () => {
+    expect(explain({ code: RESULT_UNKNOWN })).toMatch(/may still be logged in/);
+  });
+
+  test("the refresh before it got no answer: nothing was ended", () => {
+    expect(explain({ code: SERVER_UNREACHABLE })).toMatch(
+      /you’re still logged in/,
+    );
+  });
+
+  test("the server refused: still logged in, with the number", () => {
+    expect(
+      explain({ code: "INTERNAL_SERVER_ERROR", requestId: "9f1c" }),
+    ).toBe(
+      "You’re still logged in. Something went wrong. Try again. If you report it, include this number: 9f1c",
+    );
   });
 });
