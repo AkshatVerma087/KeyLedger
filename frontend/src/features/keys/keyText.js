@@ -105,10 +105,27 @@ export function revokeWarning(key, now) {
     : `${key.name} will stop working at once. You can’t undo this.`;
 }
 
-export function explainRevokeError(error) {
+/* After a rotation */
+
+// "2 Jan, 19:55". The end date of the key counts for the old key too.
+export function oldKeyEnd({ previousKeyExpiresAt, expiresAt }, now) {
+  const ends = [previousKeyExpiresAt, expiresAt]
+    .filter(Boolean)
+    .map((end) => new Date(end));
+  return formatDayAndTime(new Date(Math.min(...ends)), now);
+}
+
+export const oldKeyNotice = (key, now) =>
+  keyState(key, now) === "expired"
+    ? "There is still an old key. It stopped working when this key expired."
+    : `The old key still works until ${oldKeyEnd(key, now)}.`;
+
+// For a change that does no harm when it is sent twice.
+// doneWords: for example "the key was revoked"
+export function explainChangeError(error, doneWords) {
   switch (error.code) {
     case RESULT_UNKNOWN:
-      return "We got no answer, so we don’t know if the key was revoked. It’s safe to try again.";
+      return `We got no answer, so we don’t know if ${doneWords}. It’s safe to try again.`;
     case SERVER_UNREACHABLE:
       return CANNOT_REACH_SERVER;
     case "NOT_FOUND":

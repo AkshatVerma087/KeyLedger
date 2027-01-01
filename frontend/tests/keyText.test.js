@@ -2,10 +2,11 @@ import { describe, expect, test } from "vitest";
 import {
   checkNewKey,
   countText,
+  explainChangeError,
   explainCreateError,
-  explainRevokeError,
   keyState,
   lastUsedText,
+  oldKeyNotice,
   revokeWarning,
   scopesText,
   settingsFacts,
@@ -156,7 +157,6 @@ describe("checkNewKey", () => {
 
 describe("revoking a key", () => {
   const warning = (key) => revokeWarning({ name: "Shop", ...key }, NOW);
-  const explain = (details) => explainRevokeError(new ApiError(details));
   const FUTURE = at("2027-01-02T12:00:00");
   const PAST = at("2026-12-31T12:00:00");
 
@@ -175,15 +175,30 @@ describe("revoking a key", () => {
       "Shop has already expired. You can’t undo this.",
     );
   });
+});
 
-  test.each([
-    [RESULT_UNKNOWN, /don’t know if the key was revoked/],
-    [SERVER_UNREACHABLE, /can’t reach the server/],
-    ["NOT_FOUND", /couldn’t find this key/],
-    ["INTERNAL_SERVER_ERROR", /include this number: 9f1c/],
-  ])("the error %s", (code, text) => {
-    expect(explain({ code, requestId: "9f1c" })).toMatch(text);
-  });
+test("the notice about the old key", () => {
+  const notice = (key) =>
+    oldKeyNotice({ previousKeyExpiresAt: at("2027-01-02T12:00:00"), ...key }, NOW);
+
+  expect(notice(active())).toBe("The old key still works until 2 Jan, 12:00.");
+  // The end date of the key counts for the old key too.
+  expect(notice(active(at("2027-01-01T18:00:00")))).toBe(
+    "The old key still works until 1 Jan, 18:00.",
+  );
+  expect(notice(active(at("2027-01-01T11:00:00")))).toBe(
+    "There is still an old key. It stopped working when this key expired.",
+  );
+});
+
+test.each([
+  [RESULT_UNKNOWN, /don’t know if the key was revoked/],
+  [SERVER_UNREACHABLE, /can’t reach the server/],
+  ["NOT_FOUND", /couldn’t find this key/],
+  ["INTERNAL_SERVER_ERROR", /include this number: 9f1c/],
+])("explainChangeError: %s", (code, text) => {
+  const error = new ApiError({ code, requestId: "9f1c" });
+  expect(explainChangeError(error, "the key was revoked")).toMatch(text);
 });
 
 describe("explainCreateError", () => {

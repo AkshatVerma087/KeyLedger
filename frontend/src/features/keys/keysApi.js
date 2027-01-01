@@ -19,3 +19,8 @@ export async function revokeKey(id) {
   const { key } = await api(`/api/keys/${id}/revoke`, { method: "POST" });
   return key;
 }
+
+// Stops the old key of a rotation now. Gives nothing back, also when there was
+// no old key.
+export const endOldKey = (id) =>
+  api(`/api/keys/${id}/previous`, { method: "DELETE" });

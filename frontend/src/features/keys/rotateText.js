@@ -1,7 +1,6 @@
 import { RESULT_UNKNOWN, SERVER_UNREACHABLE } from "../../lib/api.js";
-import { formatDayAndTime } from "../../lib/dates.js";
 import { CANNOT_REACH_SERVER, somethingWentWrong } from "../../lib/errorText.js";
-import { hasOldKey } from "./keyText.js";
+import { hasOldKey, oldKeyEnd } from "./keyText.js";
 
 /* The texts for rotating a key that works */
 
@@ -11,14 +10,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const expiresWithinADay = ({ expiresAt }, now) =>
   Boolean(expiresAt) && new Date(expiresAt) - now < DAY_MS;
-
-// "2 Jan, 19:55"
-function oldKeyEnd({ previousKeyExpiresAt, expiresAt }, now) {
-  const ends = [previousKeyExpiresAt, expiresAt]
-    .filter(Boolean)
-    .map((end) => new Date(end));
-  return formatDayAndTime(new Date(Math.min(...ends)), now);
-}
 
 export const rotateQuestion = (key, now) =>
   expiresWithinADay(key, now)

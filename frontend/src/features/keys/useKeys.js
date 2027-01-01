@@ -5,22 +5,29 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { RESULT_UNKNOWN } from "../../lib/api.js";
-import { createKey, listKeys, revokeKey, rotateKey } from "./keysApi.js";
+import {
+  createKey,
+  endOldKey,
+  listKeys,
+  revokeKey,
+  rotateKey,
+} from "./keysApi.js";
 
 const KEYS = ["keys"];
 const CHANGE_KEY = ["change-key"];
 
 export const useKeys = () => useQuery({ queryKey: KEYS, queryFn: listKeys });
 
-// True while a key is being rotated or revoked. Doing both at once could show
-// a new key that is already revoked.
+// True while a key is being rotated or revoked, or its old key ended. Two at
+// once could, for example, show a new key that is already revoked.
 export const useIsChangingKey = () =>
   useIsMutating({ mutationKey: CHANGE_KEY }) > 0;
 
-// Puts the changed key in the place of the old one in the saved list.
-const putInList = (queryClient, changed) =>
+// Changes one key in the saved list. changes: a whole key, or only some fields
+// with the id.
+const putInList = (queryClient, changes) =>
   queryClient.setQueryData(KEYS, (keys) =>
-    keys?.map((key) => (key.id === changed.id ? changed : key)),
+    keys?.map((key) => (key.id === changes.id ? { ...key, ...changes } : key)),
   );
 
 export function useCreateKey() {
@@ -65,6 +72,21 @@ export function useRevokeKey() {
     mutationFn: revokeKey,
     onSuccess: (key) => putInList(queryClient, key),
     // Also after an error: without an answer, the key may have been revoked.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: KEYS });
+    },
+  });
+}
+
+export function useEndOldKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: CHANGE_KEY,
+    mutationFn: endOldKey,
+    // The answer is empty, so this says what changed.
+    onSuccess: (_nothing, id) =>
+      putInList(queryClient, { id, previousKeyExpiresAt: null }),
+    // Also after an error: without an answer, it may have been ended.
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: KEYS });
     },

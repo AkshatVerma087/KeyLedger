@@ -5,6 +5,7 @@ import { ErrorState } from "../components/ui/ErrorState.jsx";
 import { Facts, Tag } from "../components/ui/KeyTag.jsx";
 import { Skeleton } from "../components/ui/Skeleton.jsx";
 import { StatusLabel } from "../components/ui/StatusLabel.jsx";
+import { EndOldKey } from "../features/keys/EndOldKey.jsx";
 import {
   keyState,
   NOT_USABLE,
@@ -112,6 +113,9 @@ function KeyDetails({ apiKey, loading }) {
           <RotateKey apiKey={apiKey} now={now} disabled={loading || changing} />
           <RevokeKey apiKey={apiKey} now={now} disabled={loading || changing} />
         </div>
+      </div>
+      <div className="mt-10 -mb-2 empty:hidden">
+        <EndOldKey apiKey={apiKey} now={now} disabled={loading || changing} />
       </div>
       <div className="mt-10 grid items-start gap-x-12 gap-y-8 reveal min-[861px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section aria-labelledby="settings">
