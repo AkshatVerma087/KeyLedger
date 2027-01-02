@@ -157,7 +157,7 @@ export function RequestForm({
         <Button
           variant="outline"
           size="md"
-          disabled={isSending}
+          disabled={isSending || isWaiting}
           onClick={() => send(MANY)}
         >
           Send {MANY} at once
