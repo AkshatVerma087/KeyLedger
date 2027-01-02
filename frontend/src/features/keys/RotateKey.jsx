@@ -16,20 +16,28 @@ import {
   oldKeyWarning,
   rotateQuestion,
 } from "./rotateText.js";
+import { useHold } from "./useHold.js";
 import { useKeys, useRotateKey } from "./useKeys.js";
 
 /*
   The "Rotate" button, the dialog that asks first, and the dialog with the new
   key. Keep it on the page when the key stops working: the button goes away, but
   a new key that is being shown must stay.
+
+  small: for on a key's tag. hold: see useHold.
 */
-export function RotateKey({ apiKey, now, disabled }) {
+export function RotateKey({ apiKey, now, disabled, small = false, hold }) {
   const [asking, setAsking] = useState(false);
   const [rotated, setRotated] = useState(null); // for NewKeyDialog
   const rotate = useRotateKey();
   const { isError: listFailed } = useKeys();
   const showToast = useToast();
   const isWorking = keyState(apiKey, now) === "working";
+
+  // From the click until the new key shows. rotate.isPending ends a moment too
+  // early: the key could leave the page just before its new text shows.
+  const [making, setMaking] = useState(false);
+  useHold(hold, apiKey.id, asking || making || rotated !== null);
 
   // A ref, because rotate.status changes a moment after the click. A second
   // request in that moment would stop the key the app uses.
@@ -67,6 +75,7 @@ export function RotateKey({ apiKey, now, disabled }) {
   function submit() {
     if (running.current) return;
     running.current = true;
+    setMaking(true);
     rotate.mutate(apiKey, {
       onSuccess: ({ key, fullKey }) => {
         // Close this dialog first. Focus is then on the button, and the next
@@ -83,6 +92,7 @@ export function RotateKey({ apiKey, now, disabled }) {
       onError: () => setAsking(true),
       onSettled: () => {
         running.current = false;
+        setMaking(false);
       },
     });
   }
@@ -94,10 +104,12 @@ export function RotateKey({ apiKey, now, disabled }) {
     <>
       {isWorking && (
         <Button
-          size="md"
+          variant={small ? "outline" : "primary"}
+          size={small ? "sm" : "md"}
+          label={`Rotate ${apiKey.name}`}
           disabled={disabled}
           onClick={open}
-          className="min-w-32.5"
+          className={small ? undefined : "min-w-32.5"}
         >
           Rotate
         </Button>

@@ -5,11 +5,13 @@ import { ProgressButton } from "../../components/ui/ProgressButton.jsx";
 import { useToast } from "../../components/ui/Toast.jsx";
 import { focusPageHeading } from "../../lib/focus.js";
 import { explainChangeError } from "./keyText.js";
+import { useHold } from "./useHold.js";
 
 /*
   Asks before a change that can't be undone, sends it, and says that it worked.
   Only for a change that does no harm when it is sent twice.
 
+  keyId, hold: see useHold
   isDone:      the key shows that the change was made
   doneText:    the toast, for example "Key revoked"
   doneWords:   the same for after "we don’t know if", "the key was revoked"
@@ -24,6 +26,8 @@ import { explainChangeError } from "./keyText.js";
   all.
 */
 export function ConfirmChange({
+  keyId,
+  hold,
   isDone,
   doneText,
   doneWords,
@@ -36,6 +40,7 @@ export function ConfirmChange({
 }) {
   const [asking, setAsking] = useState(false);
   const showToast = useToast();
+  useHold(hold, keyId, asking || request.isPending);
 
   // True from opening the dialog until it is done or the user gives up.
   const waiting = useRef(false);

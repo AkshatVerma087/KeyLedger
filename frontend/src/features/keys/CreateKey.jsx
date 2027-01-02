@@ -24,7 +24,7 @@ const LIMITS = [30, 60, 120].map((limit) => ({
   form can be closed while the request runs. The new key still shows then, and
   after an error the form opens again.
 
-  onCreated: the list has a new key. Also called when there was no answer,
+  onCreated: optional; the list has a new key. Also called when there was no answer,
              because the key may have been made and the user has to look for it.
 */
 export function CreateKey({ open, onOpenChange, onCreated }) {
@@ -76,7 +76,7 @@ export function CreateKey({ open, onOpenChange, onCreated }) {
           startAgain();
           onOpenChange(false);
         });
-        onCreated();
+        onCreated?.();
         setCreated({
           title: `${key.name} is ready`,
           text: "Copy the key now. You won’t see it again.",
@@ -91,7 +91,7 @@ export function CreateKey({ open, onOpenChange, onCreated }) {
           onOpenChange(true);
         });
         if (answer.name) nameField.current.focus();
-        if (error.code === RESULT_UNKNOWN) onCreated();
+        if (error.code === RESULT_UNKNOWN) onCreated?.();
       },
       onSettled: () => {
         running.current = false;

@@ -65,6 +65,22 @@ export function countText(keys, now) {
     .join(", ");
 }
 
+/* Keys that need attention */
+
+// Two weeks: enough time to give an app another key.
+const SOON_MS = 14 * 24 * 60 * 60 * 1000;
+
+// The working keys that expire within two weeks, the first one to end first.
+export const expiringSoon = (keys, now) =>
+  keys
+    .filter(
+      (key) =>
+        keyState(key, now) === "working" &&
+        key.expiresAt &&
+        new Date(key.expiresAt) - now <= SOON_MS,
+    )
+    .sort((a, b) => new Date(a.expiresAt) - new Date(b.expiresAt));
+
 /* Finding a key in the list */
 
 // An expired key is neither working nor revoked, so only "All keys" has it.
@@ -77,12 +93,15 @@ export const SHOW = [
 // Phones type ’ and most keyboards ', so they count as the same.
 const searchable = (text) => text.toLowerCase().replaceAll("’", "'");
 
+export const matchesName = (name, search) =>
+  searchable(name).includes(searchable(search.trim()));
+
 // show: a value from SHOW. search: what was typed.
 export const findKeys = (keys, { show, search }, now) =>
   keys.filter(
     (key) =>
       (show === "all" || keyState(key, now) === show) &&
-      searchable(key.name).includes(searchable(search.trim())),
+      matchesName(key.name, search),
   );
 
 export const nothingFoundTitle = (search) =>

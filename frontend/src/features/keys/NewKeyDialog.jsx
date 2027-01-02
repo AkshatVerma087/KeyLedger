@@ -1,10 +1,15 @@
+import { flushSync } from "react-dom";
+import { useNavigate } from "react-router";
+import { Button } from "../../components/ui/Button.jsx";
 import { CopyButton } from "../../components/ui/CopyButton.jsx";
 import { Dialog } from "../../components/ui/Dialog.jsx";
+import { setKeyToTry } from "../playground/keyToTry.js";
 import { useStayOnPage } from "./useStayOnPage.js";
 
 /*
   Shows a new full key once, after a key was created or rotated. Until "Done"
-  the dialog is locked and the page can't be left.
+  or "Try it" the dialog is locked and the page can't be left. "Try it" opens
+  the Playground with the key filled in.
 
   newKey:  { title, text, fullKey }, or null while there is none
   pending: the key is being made. The page can't be left then either, because
@@ -14,6 +19,15 @@ import { useStayOnPage } from "./useStayOnPage.js";
   else, and clear it in onDone.
 */
 export function NewKeyDialog({ newKey, pending, onDone }) {
+  const navigate = useNavigate();
+
+  function tryIt() {
+    setKeyToTry(newKey.fullKey);
+    // First close the dialog: while it is open the page can't be left.
+    flushSync(onDone);
+    navigate("/playground");
+  }
+
   return (
     <>
       {(pending || newKey) && (
@@ -32,13 +46,11 @@ export function NewKeyDialog({ newKey, pending, onDone }) {
         description={newKey?.text}
         locked
         closeLabel="Done"
+        closeLast
         action={
-          <CopyButton
-            text={newKey?.fullKey}
-            label="Copy key"
-            variant="primary"
-            size="md"
-          />
+          <Button variant="link" onClick={tryIt} className="min-h-12">
+            Try it
+          </Button>
         }
       >
         <code
@@ -47,6 +59,13 @@ export function NewKeyDialog({ newKey, pending, onDone }) {
         >
           {newKey?.fullKey}
         </code>
+        <CopyButton
+          text={newKey?.fullKey}
+          label="Copy key"
+          variant="primary"
+          size="md"
+          className="mt-5.5 w-full"
+        />
       </Dialog>
     </>
   );

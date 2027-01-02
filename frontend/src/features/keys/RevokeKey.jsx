@@ -4,12 +4,14 @@ import { revokeWarning } from "./keyText.js";
 import { useRevokeKey } from "./useKeys.js";
 
 // The "Revoke" button and the dialog that asks first. Keep it on the page for
-// a revoked key too, see ConfirmChange.
-export function RevokeKey({ apiKey, now, disabled }) {
+// a revoked key too, see ConfirmChange. size: of the button. hold: see useHold.
+export function RevokeKey({ apiKey, now, disabled, size = "md", hold }) {
   const revoke = useRevokeKey();
 
   return (
     <ConfirmChange
+      keyId={apiKey.id}
+      hold={hold}
       isDone={apiKey.status === "revoked"}
       doneText="Key revoked. It can’t be used again."
       doneWords="the key was revoked"
@@ -20,7 +22,13 @@ export function RevokeKey({ apiKey, now, disabled }) {
       onConfirm={(options) => revoke.mutate(apiKey.id, options)}
     >
       {(open) => (
-        <Button variant="outline" size="md" disabled={disabled} onClick={open}>
+        <Button
+          variant="outline"
+          size={size}
+          label={`Revoke ${apiKey.name}`}
+          disabled={disabled}
+          onClick={open}
+        >
           Revoke
         </Button>
       )}
