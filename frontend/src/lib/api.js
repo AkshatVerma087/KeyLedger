@@ -50,7 +50,7 @@ export class ApiError extends Error {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // fetch with a time limit. It also covers reading the answer.
-async function fetchText(path, options, limitMs, signal) {
+export async function fetchText(path, options, limitMs, signal) {
   const controller = new AbortController();
   const stop = () => controller.abort();
   const timer = setTimeout(stop, limitMs);
@@ -68,7 +68,8 @@ async function fetchText(path, options, limitMs, signal) {
   }
 }
 
-function parseJson(text) {
+// undefined when the text is not JSON.
+export function parseJson(text) {
   try {
     return JSON.parse(text);
   } catch {

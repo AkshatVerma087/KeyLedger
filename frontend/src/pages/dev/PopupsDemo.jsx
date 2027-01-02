@@ -12,7 +12,7 @@ import { Example, useFakeRequest } from "./Example.jsx";
 
 const SHOWN = [
   { value: "all", label: "All keys" },
-  { value: "active", label: "Active" },
+  { value: "active", label: "Active", chosenLabel: "Active keys" },
   { value: "revoked", label: "Revoked" },
 ];
 
@@ -197,7 +197,7 @@ function LockedDialogExample() {
         description="It can’t be shown again. Escape and clicks outside do nothing here."
         locked
         closeLabel="Done"
-        closeIsMain
+        closeLast
         action={<CopyButton text={SECRET} label="Copy key" size="md" />}
       >
         <Secret />

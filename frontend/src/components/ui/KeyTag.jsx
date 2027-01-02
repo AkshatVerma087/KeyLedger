@@ -2,6 +2,10 @@ import { cx } from "../../lib/cx.js";
 import { TONES } from "./Card.jsx";
 
 const SIZES = {
+  sm: {
+    paper: "px-5.5 pt-12.5 pb-5.5 [--cut:var(--cut-tag)]",
+    hole: "top-4.5 size-3.5",
+  },
   md: {
     paper: "px-6 pt-14.5 pb-5.5 [--cut:var(--cut-tag)]",
     hole: "top-5 size-3.5",
@@ -15,7 +19,7 @@ const SIZES = {
 
 /*
   A paper tag with a hole and two cut corners.
-  size: md, or lg for a tag with a form on it
+  size: md, sm for a short message, or lg for a tag with a form on it
   cord: length of the cord it hangs from, in px or as a CSS length. Leave it
         out for no cord.
 */

@@ -11,8 +11,8 @@ import { DialogToasts } from "./Toast.jsx";
   children      anything between the description and the buttons
   action        the other button, for example "Revoke key"
   closeLabel    the text of the close button
-  closeIsMain   makes the close button the solid one on the right, for example
-                "Done" next to "Copy key"
+  closeLast     puts the close button on the right, for example "Done" after
+                "Try it"
   locked        Escape and clicks outside no longer close it. Use it while a
                 request runs or a new API key is shown. The close button always
                 works.
@@ -30,7 +30,7 @@ function OpenDialog({
   children,
   action,
   closeLabel = "Cancel",
-  closeIsMain = false,
+  closeLast = false,
   locked = false,
   onClose,
 }) {
@@ -75,11 +75,7 @@ function OpenDialog({
   }
 
   const closeButton = (
-    <Button
-      variant={closeIsMain ? "primary" : "outline"}
-      size="md"
-      onClick={onClose}
-    >
+    <Button variant="outline" size="md" onClick={onClose}>
       {closeLabel}
     </Button>
   );
@@ -129,9 +125,9 @@ function OpenDialog({
             action && "grid-cols-2",
           )}
         >
-          {!closeIsMain && closeButton}
+          {!closeLast && closeButton}
           {action}
-          {closeIsMain && closeButton}
+          {closeLast && closeButton}
         </div>
         <DialogToasts />
       </div>

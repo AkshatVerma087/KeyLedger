@@ -26,10 +26,16 @@ export const formatDay = (date, now) => format(date, now);
 export const formatFullDay = (date, now) =>
   format(date, now, { month: "long", year: "numeric" });
 
+// "10 January" or "10 January 2028"
+export const formatLongDay = (date, now) =>
+  format(date, now, { month: "long" });
+
 // "31 Dec, 19:52" or "31 Dec 2026, 19:52"
 export const formatDayAndTime = (date, now) =>
   format(date, now, TIME);
 
 // The logs and the usage numbers are in UTC.
 export const formatDayUtc = (date, now) => formatUtc(date, now);
+export const formatFullDayUtc = (date) =>
+  formatUtc(date, date, { month: "long", year: "numeric" });
 export const formatDayAndTimeUtc = (date, now) => formatUtc(date, now, TIME);

@@ -131,7 +131,7 @@ export function GrowPanel({
             onClick={() => onOpenChange(!open)}
             onKeyDown={onButtonKeyDown}
             className={cx(
-              "group h-12 w-full items-center justify-center gap-2 rounded-button px-3.5 font-semibold whitespace-nowrap focus-visible:-outline-offset-5 sm:px-5",
+              "group h-12 w-full items-center justify-center gap-2 rounded-button px-2 font-semibold whitespace-nowrap focus-visible:-outline-offset-5 sm:px-4",
               open && isForm ? "hidden" : "flex",
             )}
           >

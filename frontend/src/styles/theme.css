@@ -23,9 +23,11 @@
     --input: #7c776f;
     --skeleton: #25221f;
     --skeleton-shine: #3d3934;
+    --unlit: #423e38; /* landing heading words before they light up */
   }
 
-  /* Accent, on-accent and input are the same on both. */
+  /* Accent, on-accent and input are the same on both. Unlit is only used on
+     dark. */
   .light {
     --bg: #f5f1eb;
     --text: #0a0b0d;

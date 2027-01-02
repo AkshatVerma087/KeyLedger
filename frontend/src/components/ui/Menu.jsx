@@ -6,7 +6,8 @@ import { ChevronIcon } from "./icons.jsx";
 /*
   A button that grows into a list to pick from. The button shows the choice.
 
-  options: [{ value, label }]
+  options: [{ value, label, chosenLabel? }]
+  chosenLabel: for on the button, when it differs: "Last 7 days" for "7 days"
   Arrow keys, Home and End move through the list. Escape and Tab close it.
 */
 export function Menu({
@@ -25,6 +26,7 @@ export function Menu({
     options.findIndex((option) => option.value === value),
     0,
   );
+  const chosenLabel = options[chosen].chosenLabel ?? options[chosen].label;
 
   function choose(option) {
     setOpen(false);
@@ -53,8 +55,8 @@ export function Menu({
 
   return (
     <GrowPanel
-      label={options[chosen].label}
-      buttonLabel={`${label}: ${options[chosen].label}`}
+      label={chosenLabel}
+      buttonLabel={`${label}: ${chosenLabel}`}
       iconAfter={
         <ChevronIcon className="shrink-0 transition-transform duration-press ease-spring group-hover:translate-y-0.5 group-aria-expanded:rotate-180" />
       }
@@ -71,7 +73,8 @@ export function Menu({
         role="menu"
         aria-label={label}
         onKeyDown={onListKeyDown}
-        className="px-1.5 pb-1.5"
+        // A long list, for example of keys, scrolls inside the menu.
+        className="max-h-[min(380px,60vh)] overflow-y-auto overscroll-contain px-1.5 pb-1.5"
       >
         {options.map((option, index) => (
           <button
@@ -87,7 +90,7 @@ export function Menu({
             onClick={() => choose(option)}
             className="flex min-h-11.5 w-full items-center justify-between gap-3 rounded-field px-4 text-left hover:bg-raised focus-visible:-outline-offset-2"
           >
-            {option.label}
+            <span className="min-w-0 wrap-anywhere">{option.label}</span>
             {index === chosen && <span aria-hidden="true">✓</span>}
           </button>
         ))}

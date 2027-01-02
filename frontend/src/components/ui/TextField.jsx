@@ -9,11 +9,16 @@ import { Toggle } from "./Toggle.jsx";
   For type="password":
   - revealLabel="Show password" adds a toggle below the field
   - or pass revealed yourself, when one toggle controls two fields
+
+  errorId: the id of a line elsewhere that shows the error, for a form with one
+  line for all its fields. The field then has no line of its own, except for a
+  hint, and error only has to be true or false.
 */
 export function TextField({
   label,
   hint,
   error,
+  errorId,
   type = "text",
   revealLabel,
   revealed,
@@ -23,6 +28,9 @@ export function TextField({
   const id = useId();
   const noteId = `${id}-note`;
   const [shown, setShown] = useState(false);
+
+  const ownError = errorId ? undefined : error;
+  const hasLine = !errorId || hint;
 
   const isPassword = type === "password";
   const isShown = revealed ?? shown;
@@ -40,7 +48,9 @@ export function TextField({
         id={id}
         type={isPassword && isShown ? "text" : type}
         aria-invalid={error ? true : undefined}
-        aria-describedby={noteId}
+        aria-describedby={
+          cx(hasLine && noteId, error && errorId) || undefined
+        }
         className={cx(
           "h-12 w-full rounded-field bg-transparent text-body placeholder:text-muted placeholder:opacity-100",
           // The thicker border takes its extra pixel from the padding.
@@ -49,16 +59,18 @@ export function TextField({
         {...passwordProps}
         {...rest}
       />
-      <p
-        id={noteId}
-        aria-live="polite"
-        className={cx(
-          "min-h-5.5 text-small leading-5.5",
-          error ? "text-error" : "text-muted",
-        )}
-      >
-        {error || hint}
-      </p>
+      {hasLine && (
+        <p
+          id={noteId}
+          aria-live="polite"
+          className={cx(
+            "min-h-5.5 text-small leading-5.5",
+            ownError ? "text-error" : "text-muted",
+          )}
+        >
+          {ownError || hint}
+        </p>
+      )}
       {isPassword && revealLabel && revealed === undefined && (
         <Toggle
           label={revealLabel}

@@ -5,6 +5,7 @@ import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { ErrorState } from "../../components/ui/ErrorState.jsx";
 import { KeyTag, Tag } from "../../components/ui/KeyTag.jsx";
 import { Pagination } from "../../components/ui/Pagination.jsx";
+import { RefreshButton } from "../../components/ui/RefreshButton.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { StatusLabel } from "../../components/ui/StatusLabel.jsx";
 import { Toggle } from "../../components/ui/Toggle.jsx";
@@ -74,6 +75,14 @@ export function DataDemo({ area }) {
         </div>
       </Example>
 
+      <Example title="Tag, small">
+        <div className="w-full max-w-100">
+          <Tag size="sm" tone={area === "light" ? "dark" : "light"}>
+            A short message goes here.
+          </Tag>
+        </div>
+      </Example>
+
       <Example title="StatusLabel">
         <StatusLabel>Active</StatusLabel>
         <StatusLabel>Revoked</StatusLabel>
@@ -81,6 +90,11 @@ export function DataDemo({ area }) {
       </Example>
 
       <SkeletonExample />
+
+      <Example title="RefreshButton">
+        <RefreshButton loading={false} onClick={() => {}} />
+        <RefreshButton loading onClick={() => {}} />
+      </Example>
 
       <Example title="Pagination">
         <PaginationExample />
