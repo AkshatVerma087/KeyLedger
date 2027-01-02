@@ -10,6 +10,7 @@ import {
 import { requireLogin, skipIfLoggedIn } from "../features/auth/loginChecks.js";
 import { watchSession } from "../features/auth/session.js";
 import { LOGGED_IN_ROUTE } from "../features/auth/useAuth.js";
+import { LandingLayout } from "../features/landing/LandingLayout.jsx";
 import { Root } from "./Root.jsx";
 
 /*
@@ -63,11 +64,12 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        element: <LandingLayout />,
+        children: [page("/", () => import("../pages/LandingPage.jsx"))],
+      },
+      {
         element: <PlainLayout />,
-        children: [
-          page("/", () => import("../pages/LandingPage.jsx")),
-          page("*", () => import("../pages/NotFoundPage.jsx")),
-        ],
+        children: [page("*", () => import("../pages/NotFoundPage.jsx"))],
       },
       {
         element: (

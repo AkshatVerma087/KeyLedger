@@ -4,8 +4,12 @@ import { Logo } from "./Logo.jsx";
 
 // What both layouts share: the skip link, the header with the logo, and main.
 // link: a single link on the right of the header, where there is no nav
-export function Frame({ nav, link, className, children }) {
+// wide: the width of the landing page
+export function Frame({ nav, link, wide = false, className, children }) {
   const main = useRef(null);
+  const width = wide
+    ? "mx-auto max-w-landing px-gutter-landing"
+    : "mx-auto max-w-page px-gutter";
 
   // Without preventDefault, "#main" would become an extra step for Back.
   function skipToContent(event) {
@@ -24,7 +28,8 @@ export function Frame({ nav, link, className, children }) {
       </a>
       <header
         className={cx(
-          "mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-3 px-gutter",
+          width,
+          "flex flex-wrap items-center justify-between gap-x-6 gap-y-3",
           nav ? "py-3.5 min-[861px]:py-4.5" : "py-4.5",
         )}
       >
@@ -36,7 +41,7 @@ export function Frame({ nav, link, className, children }) {
         id="main"
         ref={main}
         tabIndex={-1}
-        className={cx("mx-auto max-w-page px-gutter outline-none", className)}
+        className={cx(width, "outline-none", className)}
       >
         {children}
       </main>

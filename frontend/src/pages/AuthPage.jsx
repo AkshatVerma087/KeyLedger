@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { AuthForm } from "../features/auth/AuthForm.jsx";
 import { useTabTitle } from "../lib/useTabTitle.js";
 
@@ -16,7 +17,11 @@ const WORDS = {
 };
 
 export default function AuthPage() {
-  const [mode, setMode] = useState("login");
+  // "Create your first key" on the landing page opens /auth?tab=signup.
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState(
+    searchParams.get("tab") === "signup" ? "signup" : "login",
+  );
   const { tab, title, text } = WORDS[mode];
   useTabTitle(tab);
 
