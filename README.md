@@ -10,8 +10,6 @@ APILedger gives each app its own key and shows how much each one uses.
 **Live site:** <https://keyledger-rv4z.onrender.com>. It is on a free plan that
 sleeps when nobody uses it, so the first page can take about a minute.
 
-![Dashboard with requests per day and the busiest keys](screenshots/dashboard.png)
-
 ## Features
 
 - Create keys with read or write access and a limit of requests per minute
@@ -25,6 +23,14 @@ sleeps when nobody uses it, so the first page can take about a minute.
 
 The data is made up for the demo.
 
+**Landing page:** a revoked key falls apart, and the other two keep working
+
+![Landing page with three keys, one of them red and blocked](screenshots/landing.png)
+
+**Dashboard:** requests per day, and the busiest keys
+
+![Dashboard with requests per day and the busiest keys](screenshots/dashboard.png)
+
 **API keys:** what each key can do, its limit, and if it still works
 
 ![API keys as paper tags, with one expired and one revoked key](screenshots/keys.png)
@@ -36,10 +42,6 @@ The data is made up for the demo.
 **Playground:** try a key with a real request
 
 ![Form for a request, next to the place for the reply](screenshots/playground.png)
-
-**Landing page**
-
-![Landing page with three keys](screenshots/landing.png)
 
 **Page not found**
 
