@@ -7,6 +7,11 @@ When many apps use one API, its owner needs to know who is calling it, stop one
 app from overusing it, and block a leaked key without affecting the others.
 APILedger gives each app its own key and shows how much each one uses.
 
+**Live site:** <https://keyledger-rv4z.onrender.com>. It is on a free plan that
+sleeps when nobody uses it, so the first page can take about a minute.
+
+![Dashboard with requests per day and the busiest keys](screenshots/dashboard.png)
+
 ## Features
 
 - Create keys with read or write access and a limit of requests per minute
@@ -15,6 +20,40 @@ APILedger gives each app its own key and shows how much each one uses.
 - A log of every request made with a key, with filters
 - Playground to try a key in the browser
 - A sample API to protect: live weather, and saved reports
+
+## Screenshots
+
+The data is made up for the demo.
+
+**API keys:** what each key can do, its limit, and if it still works
+
+![API keys as paper tags, with one expired and one revoked key](screenshots/keys.png)
+
+**Logs:** every request, with its result and how long it took
+
+![Table of requests with filters](screenshots/logs.png)
+
+**Playground:** try a key with a real request
+
+![Form for a request, next to the place for the reply](screenshots/playground.png)
+
+**Landing page**
+
+![Landing page with three keys](screenshots/landing.png)
+
+**Page not found**
+
+![404 page with a keyhole as the zero](screenshots/not-found.png)
+
+**On a phone**
+
+<img src="screenshots/dashboard-phone.png" alt="Dashboard on a phone" width="260"> <img src="screenshots/keys-phone.png" alt="API keys on a phone" width="260">
+
+## Architecture
+
+The backend answers the dashboard on `/api` and client apps on `/v1`, and sends
+the React app. MongoDB keeps the data, and Redis counts requests for the limits.
+Diagrams and explanations are in [architecture.md](architecture.md).
 
 ## Run it locally
 
@@ -104,30 +143,17 @@ cd frontend
 npm test
 ```
 
-## Deploy on Render
+## Known limitations
 
-In production the backend also serves the React build, so one web service is
-enough. Leave the root directory empty and use:
-
-| Setting | Value |
-|---|---|
-| Build command | `npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --omit=dev --prefix backend` |
-| Start command | `npm start --prefix backend` |
-| Health check path | `/api/health` |
-
-Set these variables: `NODE_ENV=production`, `NODE_VERSION=22.22.2`, `APP_ORIGIN`,
-`MONGODB_URI`, `REDIS_URL` and `JWT_SECRET`. Render sets `PORT` itself.
-
-- `APP_ORIGIN` must be exactly the public address, such as
-  `https://your-app.onrender.com`. Otherwise every login is refused.
-- In MongoDB Atlas, add the outbound addresses of the Render service to the IP
-  access list.
-
-## Good to know
-
-- A key is shown only once. Only its SHA-256 hash is stored.
-- Signing up with a username that is taken says so, so anyone can find out if a
-  username is registered. A login error never says which part was wrong.
-- There is no password reset, because accounts have no email address.
-- If Redis is down, requests are allowed without a rate limit.
-- Logs are deleted after 30 days.
+- **Only the sample API is protected.** Owners cannot connect their own API yet.
+- **A key's name, access and limit cannot be changed** after it is created.
+- **The form has no end date for a key.** The API accepts one as `expiresAt`.
+- **A lost key cannot be shown again**, because only its SHA-256 hash is stored.
+  Rotate it to get a new one.
+- **There is no password reset**, because accounts have no email address.
+- **Signup shows if a username is taken**, so anyone can find out if it is
+  registered. A login error never says which part was wrong.
+- **If Redis is down, there are no limits** on requests or login attempts.
+- **Logs are deleted after 30 days**, so there is no older history.
+- **React pages have no automated tests.** The logic behind them is tested, and
+  the pages were checked by hand in a browser.
