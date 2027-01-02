@@ -1,3 +1,4 @@
+import path from "node:path";
 import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
@@ -10,7 +11,9 @@ import { usageLogger } from "./middleware/usageLogger.js";
 import { router } from "./routes/index.js";
 import { sampleRouter } from "./sample/sampleRoutes.js";
 import { checkOrigin } from "./middleware/checkOrigin.js";
+import { serveFrontend } from "./middleware/serveFrontend.js";
 
+const FRONTEND_BUILD = path.resolve(import.meta.dirname, "../../frontend/dist");
 
 export const app = express();
 
@@ -27,8 +30,13 @@ app.use(cookieParser());
 app.use("/api", checkOrigin, router);
 app.use("/v1", usageLogger, sampleRouter);
 
-app.use(() => {
+const routeNotFound = () => {
     throw new NotFoundError("Route not found");
-});
+};
+
+// An unknown API route must not get the React app as its answer.
+app.use(["/api", "/v1"], routeNotFound);
+app.use(serveFrontend(FRONTEND_BUILD));
+app.use(routeNotFound);
 
 app.use(errorHandler);
