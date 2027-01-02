@@ -145,11 +145,78 @@ cd frontend
 npm test
 ```
 
+## How I used Code0
+
+I used the Code0 VS Code extension mainly for testing, because tests take a lot
+of time and the project had a short deadline. I also used it to review code, find
+bugs and write documentation.
+
+### 1. Automated backend tests
+
+- **Asked for:** tests with Jest and Supertest that never touch my real
+  databases.
+- **How it helped:** it wrote a plan first, then built the tests in 8 steps and
+  ran all of them after each step. MongoDB runs in memory and Redis in Docker.
+- **What I decided:** I asked for three changes to its plan before approving it,
+  and had it show me the result after each step.
+- **Outcome:** 112 tests for login, keys, limits, logs and usage, all passing.
+  They found no bug in the app. One test failed at first because of the test
+  itself, and was corrected.
+
+### 2. Testing the signup API
+
+- **Asked for:** a test of my signup route.
+- **How it helped:** it followed a signup request through each file and found 8
+  problems that stopped it from working. For example, the route was not
+  registered, the session was saved with the wrong field names, and a username
+  that was taken gave a 500 error instead of a 409.
+- **What was verified:** the automated tests now cover signup, including a taken
+  username.
+- **Outcome:** all 8 were fixed. A failed signup also no longer leaves a
+  half-made user behind.
+
+### 3. Review of the settings file
+
+- **Asked for:** a review of `config.js`, and later the cause of an error when it
+  was loaded.
+- **How it helped:** it found 8 problems. Two would have stopped the server: a
+  wrong import from Zod, and a `PORT` rule that refused every value, because
+  environment variables are always text.
+- **What I verified:** I ran the file myself, and the error matched the import
+  problem it had described.
+- **Outcome:** I corrected the import, and `PORT` is now turned into a number.
+
+### 4. Review of the logger and error handling
+
+- **Asked for:** a review of both against my own API document.
+- **How it helped:** it found 11 problems. For example, the crash log lost the
+  details of the error, and some error codes were not in the document.
+- **What was verified:** the automated tests now check the error answers, and that
+  no password, cookie, token or key gets into the logs.
+- **Outcome:** every error has the same form, with a request ID.
+
+### 5. Documentation
+
+- **Asked for:** documents for the project, its decisions and its API, and updates
+  when I changed a decision, such as using usernames instead of email addresses.
+- **How it helped:** it kept the reason and the cost of each decision, and marked
+  the reasons it had suggested itself, so I could check them.
+- **What I decided:** where the code and a document did not match, I chose which
+  one to change. For example, I kept bcrypt and corrected the document.
+- **Outcome:** the reviews and tests above could compare the code with a written
+  plan.
+
+Code0 was not the only AI tool I used. Claude Code also helped, including with
+most of the frontend and with this README.
+
 ## Known limitations
 
 - **Only the sample API is protected.** Owners cannot connect their own API yet.
 - **A key's name, access and limit cannot be changed** after it is created.
-- **The form has no end date for a key.** The API accepts one as `expiresAt`.
+- **The form offers only limits of 30, 60 or 120 a minute, and no end date.** The
+  API accepts any limit from 1 to 1000, and an end date as `expiresAt`.
+- **The login limit does not work on the live site yet.** Repeated wrong logins
+  are not blocked there. It works locally, and tests cover it.
 - **A lost key cannot be shown again**, because only its SHA-256 hash is stored.
   Rotate it to get a new one.
 - **There is no password reset**, because accounts have no email address.
